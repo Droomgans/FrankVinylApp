@@ -49,6 +49,7 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .count{font-family:var(--f-mono);font-size:.75rem;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .iconbtn{appearance:none;border:1px solid var(--line);background:var(--floor);color:var(--ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative}
 .iconbtn[aria-expanded="true"]{border-color:var(--amber);color:var(--amber)}
+.iconbtn.lang{font:600 .8rem var(--f-mono);letter-spacing:.04em}
 .iconbtn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
 .iconbtn:focus-visible,.chip:focus-visible,.letters button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .panel{display:flex;flex-direction:column;gap:10px}
@@ -73,6 +74,10 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.disc .spin{animation:none}.disc{transition:none}}
 .disc .grooves{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,.18) 0 1px,rgba(255,255,255,.035) 1px 2.4px);mask:radial-gradient(circle,transparent 0 17%,#000 17.5% 48.5%,transparent 49%);-webkit-mask:radial-gradient(circle,transparent 0 17%,#000 17.5% 48.5%,transparent 49%)}
+/* the front sleeve steps forward only once the flow has come to rest */
+.item{transition:scale .45s cubic-bezier(.2,.8,.2,1)}
+.item.lit{scale:1.15}
+@media (prefers-reduced-motion:reduce){.item{transition:none}}
 .item.nodisc .disc{display:none}
 .item.cd .disc .grooves{display:none}
 .item.cd .disc .lbl{inset:20%;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
@@ -89,7 +94,6 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .halo{position:absolute;inset:-6%;border-radius:12px;background:var(--tint);filter:blur(34px);opacity:0;transition:opacity .5s ease;transform:translateZ(-4px);pointer-events:none}
 .item.lit .halo{opacity:.55}
 .item:not(.center) .disc{display:none}
-.stage .item{transition-property:transform,opacity}
 .front img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .front .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;line-height:1;text-transform:uppercase;background:linear-gradient(135deg,var(--line),var(--floor))}
 .shade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
@@ -245,6 +249,86 @@ img{max-width:100%}
     set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
   };
   state.format = store.get('dv-fmt') || null;
+  // ---------- language (Dutch source text, English translated on the fly) ----------
+  const LANG = (() => { const v = store.get('dv-lang'); if (v === 'nl' || v === 'en') return v; return /^nl\b/i.test(navigator.language || '') ? 'nl' : 'en'; })();
+  document.documentElement.lang = LANG;
+  function langButton(){
+    const b = document.createElement('button'); b.className = 'iconbtn lang'; b.type = 'button';
+    b.textContent = LANG === 'nl' ? 'EN' : 'NL'; b.setAttribute('aria-label', LANG === 'nl' ? 'Switch to English' : 'Nederlands');
+    b.addEventListener('click', () => { store.set('dv-lang', LANG === 'nl' ? 'en' : 'nl'); location.reload(); });
+    return b;
+  }
+  if (LANG === 'en'){
+    const D = {
+      'Mijn': 'My', 'Platen laden': 'Loading records', 'Wat draai ik vanavond?': 'What shall I play tonight?', 'Statistieken': 'Statistics',
+      'Geluid aan of uit': 'Sound on or off', 'Zoeken en filteren': 'Search and filter', 'Artiest, titel, label of stijl': 'Artist, title, label or style',
+      'Artiest, titel, label of nummer': 'Artist, title, label or track', 'Formaat': 'Format', 'Decennium en vinyl': 'Decade and vinyl',
+      'Platencollectie, swipe om te bladeren': 'Record collection, swipe to browse', 'Welkom': 'Welcome',
+      'Koppel je': 'Connect your', '-collectie. De app haalt je platen en hoezen zelf op en onthoudt ze op deze telefoon.': ' collection. The app fetches your records and covers itself and remembers them on this phone.',
+      'Discogs-gebruikersnaam': 'Discogs username', 'Persoonlijke sleutel (enkel nodig als je collectie privé is)': 'Personal token (only needed if your collection is private)',
+      'Een sleutel maak je aan via': 'Create a token via', 'Discogs-instellingen, Developers': 'Discogs settings, Developers',
+      'en dan "Generate new token". Hij blijft alleen op deze telefoon.': 'then "Generate new token". It stays on this phone only.',
+      'Opslaan en laden': 'Save and load', 'Collectie vernieuwen': 'Refresh collection',
+      'Gegevens en hoezen van Discogs. Deze app is niet van Discogs.': 'Data and covers from Discogs. This app is not made by Discogs.',
+      'Deze gebruikersnaam bestaat niet op Discogs.': "This username doesn't exist on Discogs.",
+      'Deze collectie is privé. Vul een persoonlijke sleutel in.': 'This collection is private. Enter a personal token.',
+      'Geen verbinding met Discogs. Controleer je internet.': "Can't reach Discogs. Check your internet connection.",
+      'Discogs reageert niet. Probeer het straks opnieuw.': "Discogs isn't responding. Try again later.",
+      'Nog geen platen': 'No records yet', 'Voeg platen toe aan je Discogs-collectie en vernieuw.': 'Add records to your Discogs collection and refresh.',
+      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Account en vernieuwen': 'Account and refresh',
+      'Geen platen gevonden met deze zoekopdracht of filters.': 'No records match this search or these filters.',
+      'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
+      'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
+      'Bekijk op Discogs ↗': 'View on Discogs ↗', 'Tik ergens om terug te gaan': 'Tap anywhere to go back',
+      'Zoek op Spotify ↗': 'Search on Spotify ↗', 'Zoek op Spotify': 'Find on Spotify', 'Zoeken…': 'Searching…',
+      'Beluister op Spotify ↗': 'Listen on Spotify ↗', 'Bewaar in je bibliotheek': 'Save to your library', 'Staat in je bibliotheek': 'In your library',
+      'Bewaard in je bibliotheek': 'Saved to your library', 'Bewaren…': 'Saving…',
+      'Dit album staat niet op Spotify, of ik vind het niet terug.': "This album isn't on Spotify, or it can't be found.",
+      'Spotify is niet toegestaan voor deze app. Tik opnieuw om toestemming te geven.': "Spotify isn't allowed for this app. Tap again to give permission.",
+      'Spotify is geblokkeerd voor je account.': 'Spotify is blocked for your account.', 'Spotify reageert niet. Probeer het straks opnieuw.': "Spotify isn't responding. Try again later.",
+      'Collectie niet gevonden': 'Collection not found', 'Herlaad de pagina om opnieuw te proberen.': 'Reload the page to try again.',
+      'Je collectie': 'Your collection', 'platen': 'records', 'artiesten': 'artists', 'in gekleurd vinyl': 'on coloured vinyl',
+      'Per decennium': 'By decade', 'Volgens het jaar van de originele uitgave. Tik op een staaf om te filteren.': 'By original release year. Tap a bar to filter.',
+      'Top 10 artiesten': 'Top 10 artists', 'Tik op een naam om alleen die platen te zien.': 'Tap a name to see only those records.',
+      'Formaten': 'Formats', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
+      'Top 10 stijlen': 'Top 10 styles', 'Toegevoegd aan Discogs per jaar': 'Added to Discogs per year', 'Je gekleurd vinyl': 'Your coloured vinyl',
+      'Tik op een plaat om ernaartoe te gaan.': 'Tap a record to jump to it.', 'Alle genres': 'All genres', 'Alle formaten': 'All formats',
+      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers'
+    };
+    const P = [
+      [/^(\d+) van (\d+) platen opgehaald…$/, '$1 of $2 records fetched…'],
+      [/^(\d{4}) \(deze persing (\d{4})\)$/, '$1 (this pressing $2)'], [/^(\d{4}) · persing (\d{4})$/, '$1 · pressing $2'],
+      [/^oudste: (.*)$/, 'oldest: $1'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
+      [/^Gegevens en hoezen van Discogs \((.*)\)\.$/, 'Data and covers from Discogs ($1).'],
+      [/^(\d+)'s: (\d+) platen$/, "$1s: $2 records"], [/^(\d+)–(\d+): (\d+) platen$/, '$1–$2: $3 records'], [/^(\d+): (\d+) platen$/, '$1: $2 records'],
+      [/^(.*?) Kijk eerst in Spotify of het album er al staat\.$/, (m, a) => (D[a] || a) + ' Check Spotify first to see whether the album is already there.']
+    ];
+    const tr = v => {
+      if (!v) return null;
+      const t = v.trim(); if (!t) return null;
+      let out = D[t];
+      if (out === undefined){ for (const [re, rep] of P){ if (re.test(t)){ out = t.replace(re, rep); break; } } }
+      if (out === undefined || out === t) return null;
+      return v.slice(0, v.indexOf(t[0])) + out + v.slice(v.lastIndexOf(t[t.length - 1]) + 1);
+    };
+    const ATTRS = ['aria-label', 'placeholder', 'title'];
+    const walk = root => {
+      if (root.nodeType === 3){ const n = tr(root.nodeValue); if (n !== null) root.nodeValue = n; return; }
+      if (root.nodeType !== 1) return;
+      if (root.tagName === 'SCRIPT' || root.tagName === 'STYLE') return;
+      for (const a of ATTRS){ const v = root.getAttribute(a); const n = tr(v); if (n !== null) root.setAttribute(a, n); }
+      for (const c of root.childNodes) walk(c);
+    };
+    const start = () => {
+      walk(document.body);
+      new MutationObserver(ms => { for (const m of ms){
+        if (m.type === 'childList') m.addedNodes.forEach(walk);
+        else if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') walk(m.target.nodeType === 1 ? Object.assign(m.target) : m.target);
+      } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    };
+    if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+  }
 
   // ---------- data ----------
   const API = 'https://api.discogs.com';
@@ -362,7 +446,7 @@ img{max-width:100%}
     const box = $('setup'); box.textContent = '';
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const inn = el('div', 'in'); box.appendChild(inn);
-    const top = el('div', 'top'); top.appendChild(el('h2', null, acct ? 'Account' : 'Welkom'));
+    const top = el('div', 'top'); top.appendChild(el('h2', null, acct ? 'Account' : 'Welkom')); top.appendChild(langButton());
     if (acct && ALL.length){ const x = el('button', 'iconbtn'); x.setAttribute('aria-label', 'Sluiten'); x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.addEventListener('click', () => { box.hidden = true; }); top.appendChild(x); }
     inn.appendChild(top);
     const intro = el('p'); intro.append('Koppel je ', el('b', null, 'Discogs'), '-collectie. De app haalt je platen en hoezen zelf op en onthoudt ze op deze telefoon.'); inn.appendChild(intro);
@@ -492,7 +576,7 @@ img{max-width:100%}
   let S = 280;
   function layout(){
     const w = stage.clientWidth, h = stage.clientHeight;
-    S = Math.round(Math.max(150, Math.min(w * 0.72, h * 0.5, 420)));
+    S = Math.round(Math.max(150, Math.min(w * 0.64, h * 0.5, 360)));
     stage.style.setProperty('--S', S + 'px');
   }
   window.addEventListener('resize', () => { layout(); render(); });
@@ -506,11 +590,10 @@ img{max-width:100%}
       let el = els.get(i);
       if (!el){ el = make(LIST[i]); els.set(i, el); stage.appendChild(el); }
       const d = i - pos, ad = Math.abs(d), sg = Math.sign(d), c = Math.min(ad, 1);
-      const x = ad <= 1 ? d * S * 0.8 : sg * (S * 0.8 + (ad - 1) * S * 0.22);
+      const x = ad <= 1 ? d * S * 0.62 : sg * (S * 0.62 + (ad - 1) * S * 0.24);
       const z = -c * S * 0.5 - Math.max(ad - 1, 0) * 14;
       const ry = -sg * c * 64;
-      const k = 1 + 0.14 * (1 - c);   // the front sleeve steps forward
-      el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${(z + (1 - c) * 30).toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(3)})`;
+      el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
       el.style.zIndex = String(1000 - Math.round(ad * 10));
       el._shade.style.opacity = (Math.min(ad, 4) * 0.13).toFixed(3);
       el.classList.toggle('center', ad < 0.5);
@@ -719,7 +802,7 @@ img{max-width:100%}
     const gear = el('button', 'iconbtn'); gear.setAttribute('aria-label', 'Account en vernieuwen');
     gear.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
     gear.addEventListener('click', () => { closeStats(); openSetup(); });
-    top.append(gear, x); inn.appendChild(top);
+    top.append(langButton(), gear, x); inn.appendChild(top);
     const go = fn => () => { closeStats(); fn(); buildChips(); apply(); };
     const reset = () => { state.q = ''; $('q').value = ''; state.genre = null; state.decade = null; state.colored = false; };
 

@@ -492,7 +492,7 @@ img{max-width:100%}
   let S = 280;
   function layout(){
     const w = stage.clientWidth, h = stage.clientHeight;
-    S = Math.round(Math.max(150, Math.min(w * 0.64, h * 0.5, 360)));
+    S = Math.round(Math.max(150, Math.min(w * 0.72, h * 0.5, 420)));
     stage.style.setProperty('--S', S + 'px');
   }
   window.addEventListener('resize', () => { layout(); render(); });
@@ -506,10 +506,11 @@ img{max-width:100%}
       let el = els.get(i);
       if (!el){ el = make(LIST[i]); els.set(i, el); stage.appendChild(el); }
       const d = i - pos, ad = Math.abs(d), sg = Math.sign(d), c = Math.min(ad, 1);
-      const x = ad <= 1 ? d * S * 0.62 : sg * (S * 0.62 + (ad - 1) * S * 0.24);
+      const x = ad <= 1 ? d * S * 0.8 : sg * (S * 0.8 + (ad - 1) * S * 0.22);
       const z = -c * S * 0.5 - Math.max(ad - 1, 0) * 14;
       const ry = -sg * c * 64;
-      el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
+      const k = 1 + 0.14 * (1 - c);   // the front sleeve steps forward
+      el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${(z + (1 - c) * 30).toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${k.toFixed(3)})`;
       el.style.zIndex = String(1000 - Math.round(ad * 10));
       el._shade.style.opacity = (Math.min(ad, 4) * 0.13).toFixed(3);
       el.classList.toggle('center', ad < 0.5);

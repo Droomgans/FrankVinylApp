@@ -179,6 +179,42 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .sw i{width:48px;height:48px;border-radius:50%;display:block;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .sw i::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--night)}
 .sw span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%}
+.roll.ico{padding:0;width:42px;height:42px;justify-content:center;flex:none}
+.game .in{gap:16px}
+.game .hud{display:flex;justify-content:space-between;font:500 .8rem var(--f-mono);color:var(--dim)}
+.game .hud b{color:var(--amber);font-weight:600}
+.game .pic{position:relative;width:min(100%,46vh);aspect-ratio:1;margin:0 auto;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+.game .pic img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.15)}
+.game .timer{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.game .timer i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left}
+.game .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.game .choices button{appearance:none;font:600 .92rem var(--f-body);color:var(--ink);background:var(--floor);border:1px solid var(--line);border-radius:12px;padding:12px 10px;min-height:56px;cursor:pointer;line-height:1.2}
+.game .choices button.ok{background:#2f9e4f;border-color:#2f9e4f;color:#fff}
+.game .choices button.bad{background:#b3261e;border-color:#b3261e;color:#fff}
+.game .choices button:disabled{cursor:default}
+.game .choices button:disabled:not(.ok):not(.bad){opacity:.45}
+.game .reveal{text-align:center;min-height:3.2em;display:flex;flex-direction:column;gap:2px;align-items:center}
+.game .reveal p{margin:0}
+.game .reveal .pts{font:800 1.6rem var(--f-display);color:var(--amber)}
+.game .reveal small{color:var(--dim)}
+.game .big{font:800 4rem/1 var(--f-display);color:var(--amber);text-align:center;margin:6px 0 0}
+.game .center{text-align:center;color:var(--dim);margin:0;line-height:1.5}
+.game .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.gcard{appearance:none;text-align:left;display:flex;flex-direction:column;gap:4px;background:var(--floor);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);font:inherit;cursor:pointer}
+.gcard b{font:800 1.4rem var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.gcard span{color:var(--dim);font-size:.9rem;line-height:1.4}
+.gcard small{color:var(--amber);font:500 .78rem var(--f-mono)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcard{appearance:none;background:var(--floor);border:2px solid var(--line);border-radius:12px;padding:8px 8px 10px;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;text-align:left;min-width:0}
+.dcard .dpic{aspect-ratio:1;border-radius:4px;overflow:hidden;margin-bottom:4px}
+.dcard .dpic img{width:100%;height:100%;object-fit:cover;display:block}
+.dcard b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard span{font-size:.78rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard .yr{font:800 1.5rem var(--f-display);font-style:normal;color:var(--amber);visibility:hidden}
+.dcard.shown .yr{visibility:visible}
+.dcard.ok{border-color:#2f9e4f}.dcard.bad{border-color:#b3261e}
+.dcard:disabled{cursor:default}
+.linkish{appearance:none;background:none;border:0;color:var(--amber);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline;padding:4px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts .chip{font-size:.9rem;padding:9px 16px}
 .acctline{font-size:.95rem;margin:0}
@@ -250,12 +286,13 @@ img{max-width:100%}
       <p class="title" id="nTitle"></p>
       <div class="sub" id="nSub"></div>
     </div>
-    <div class="actions"><button class="roll" id="roll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg>Wat draai ik vanavond?</button><button class="roll ghost" id="statsBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistieken</button></div>
+    <div class="actions"><button class="roll" id="roll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="16" cy="16" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="16" r="1.4" fill="currentColor"/></svg>Wat draai ik vanavond?</button><button class="roll ghost ico" id="statsBtn" aria-label="Statistieken" title="Statistieken"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button><button class="roll ghost ico" id="gameBtn" aria-label="Spelletje" title="Spelletje"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-2 2.2A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7z"/><path d="M7 10v3M5.5 11.5h3"/><circle cx="16" cy="10.5" r=".6" fill="currentColor"/><circle cx="18" cy="12.5" r=".6" fill="currentColor"/></svg></button></div>
     <div class="letters" id="letters"></div>
   </footer>
   <div class="stats" id="stats" hidden role="dialog" aria-label="Statistieken"></div>
   <div class="stats setup" id="setup" hidden role="dialog" aria-label="Account"></div>
   <div class="stats" id="settings" hidden role="dialog" aria-label="Instellingen"></div>
+  <div class="stats game" id="game" hidden role="dialog" aria-label="Wazige hoes"></div>
   <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-label="Tracklist"></div></div>
 </div>
 
@@ -315,7 +352,7 @@ img{max-width:100%}
       'Geen verbinding met Discogs. Controleer je internet.': "Can't reach Discogs. Check your internet connection.",
       'Discogs reageert niet. Probeer het straks opnieuw.': "Discogs isn't responding. Try again later.",
       'Nog geen platen': 'No records yet', 'Voeg platen toe aan je Discogs-collectie en vernieuw.': 'Add records to your Discogs collection and refresh.',
-      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Sortering': 'Sort order', 'Artiest, dan oorspronkelijk jaar': 'Artist, then original year', 'Artiest, dan persjaar': 'Artist, then pressing year', 'Titel A–Z': 'Title A–Z', 'Oudste eerst': 'Oldest first', 'Nieuwste eerst': 'Newest first', 'Laatst toegevoegd': 'Recently added', 'Wordt onthouden op dit toestel.': 'Remembered on this device.', 'Instellingen': 'Settings', 'Weergave': 'View', 'Platenbak': 'Record crate', 'Geluid': 'Sound', 'Aan': 'On', 'Uit': 'Off', 'Ook te wisselen met de knop bovenaan.': 'You can also switch with the button at the top.', 'Discogs-account': 'Discogs account', 'Gekoppeld aan': 'Connected to', 'Account wijzigen': 'Change account', 'Account en vernieuwen': 'Account and refresh',
+      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Spelletje': 'Game', 'Spelletjes': 'Games', 'Ouder of nieuwer': 'Older or newer', 'Raad de artiest van een hoes die langzaam scherper wordt.': 'Guess the artist of a sleeve that slowly sharpens.', 'Welke van de twee platen kwam eerst uit? Hoe lang hou je het vol?': 'Which of the two records came out first? How long can you keep going?', 'Welke plaat kwam eerst uit? Tik op de oudste.': 'Which record came out first? Tap the oldest.', 'Juist!': 'Correct!', 'Op rij': 'Streak', 'Record': 'Record', 'Wazige hoes': 'Blurry sleeve', 'Start': 'Start', 'Volgende': 'Next', 'Uitslag': 'Results', 'Toon in collectie': 'Show in collection', 'Mis!': 'Wrong!', 'Te laat!': 'Too late!', 'Nieuw record!': 'New record!', 'Nog eens': 'Play again', 'Stoppen': 'Stop', 'Ronde': 'Round', 'Sortering': 'Sort order', 'Artiest, dan oorspronkelijk jaar': 'Artist, then original year', 'Artiest, dan persjaar': 'Artist, then pressing year', 'Titel A–Z': 'Title A–Z', 'Oudste eerst': 'Oldest first', 'Nieuwste eerst': 'Newest first', 'Laatst toegevoegd': 'Recently added', 'Wordt onthouden op dit toestel.': 'Remembered on this device.', 'Instellingen': 'Settings', 'Weergave': 'View', 'Platenbak': 'Record crate', 'Geluid': 'Sound', 'Aan': 'On', 'Uit': 'Off', 'Ook te wisselen met de knop bovenaan.': 'You can also switch with the button at the top.', 'Discogs-account': 'Discogs account', 'Gekoppeld aan': 'Connected to', 'Account wijzigen': 'Change account', 'Account en vernieuwen': 'Account and refresh',
       'Geen platen gevonden met deze zoekopdracht of filters.': 'No records match this search or these filters.',
       'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
       'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
@@ -338,7 +375,8 @@ img{max-width:100%}
     const P = [
       [/^(\d+) van (\d+) platen opgehaald…$/, '$1 of $2 records fetched…'],
       [/^(\d{4}) \(deze persing (\d{4})\)$/, '$1 (this pressing $2)'], [/^(\d{4}) · persing (\d{4})$/, '$1 · pressing $2'],
-      [/^oudste: (.*)$/, 'oldest: $1'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
+      [/^oudste: (.*)$/, 'oldest: $1'], [/^Je record: (\d+) punten$/, 'Your record: $1 points'], [/^Record: (\d+) punten$/, 'Record: $1 points'], [/^Record: (\d+) op rij$/, 'Record: $1 in a row'], [/^Nieuw record: (\d+) op rij!$/, 'New record: $1 in a row!'], [/^(\d+) op rij · record (\d+)$/, '$1 in a row · record $2'], [/^punten · je record is (\d+)$/, 'points · your record is $1'],
+      [/^Een hoes uit je collectie verschijnt wazig en wordt langzaam scherper\. Raad de artiest: hoe sneller, hoe meer punten\. (\d+) rondes\.$/, 'A sleeve from your collection appears blurred and slowly sharpens. Guess the artist: the faster, the more points. $1 rounds.'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
       [/^Gegevens en hoezen van Discogs \((.*)\)\.$/, 'Data and covers from Discogs ($1).'],
       [/^(\d+)'s: (\d+) platen$/, "$1s: $2 records"], [/^(\d+)–(\d+): (\d+) platen$/, '$1–$2: $3 records'], [/^(\d+): (\d+) platen$/, '$1: $2 records'],
       [/^(.*?) Kijk eerst in Spotify of het album er al staat\.$/, (m, a) => (D[a] || a) + ' Check Spotify first to see whether the album is already there.']
@@ -1015,6 +1053,154 @@ img{max-width:100%}
   }
   $('setBtn').addEventListener('click', openSettings);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+
+  // ---------- mini game: blurry sleeve ----------
+  const game = (() => {
+    const ROUNDS = 10, TIME = 12000, BLUR = 30;
+    let round = 0, score = 0, cur = null, t0 = 0, raf = 0, done = false, used = new Set();
+    const box = $('game');
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const best = () => +store.get('dv-game-best') || 0;
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    let title = 'Wazige hoes';
+    function shell(){
+      box.textContent = ''; cancelAnimationFrame(raf);
+      const inn = el('div', 'in'); box.appendChild(inn);
+      const top = el('div', 'top'); top.appendChild(el('h2', null, title));
+      const x = el('button', 'iconbtn'); x.setAttribute('aria-label', 'Sluiten');
+      x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      x.addEventListener('click', close); top.appendChild(x); inn.appendChild(top);
+      return inn;
+    }
+    function menu(){
+      title = 'Spelletjes'; const inn = shell();
+      const card = (name, txt, rec, fn) => {
+        const b = el('button', 'gcard'); b.type = 'button';
+        b.append(el('b', null, name), el('span', null, txt)); if (rec) b.appendChild(el('small', null, rec));
+        b.addEventListener('click', fn); inn.appendChild(b);
+      };
+      card('Wazige hoes', 'Raad de artiest van een hoes die langzaam scherper wordt.', best() ? 'Record: ' + best() + ' punten' : '', () => { title = 'Wazige hoes'; intro(); });
+      card('Ouder of nieuwer', 'Welke van de twee platen kwam eerst uit? Hoe lang hou je het vol?', best2() ? 'Record: ' + best2() + ' op rij' : '', () => { title = 'Ouder of nieuwer'; duel.start(); });
+      box.hidden = false; box.scrollTop = 0;
+    }
+    const best2 = () => +store.get('dv-game-best2') || 0;
+    function intro(){
+      const inn = shell();
+      inn.appendChild(el('p', 'center', `Een hoes uit je collectie verschijnt wazig en wordt langzaam scherper. Raad de artiest: hoe sneller, hoe meer punten. ${ROUNDS} rondes.`));
+      if (best()) inn.appendChild(el('p', 'center', 'Je record: ' + best() + ' punten'));
+      const row = el('div', 'row'); const go = el('button', 'roll', 'Start'); go.addEventListener('click', start); row.appendChild(go); inn.appendChild(row);
+      box.hidden = false; box.scrollTop = 0; go.focus();
+    }
+    function start(){ round = 0; score = 0; used = new Set(); next(); }
+    function pick(){
+      const pool = ALL.filter(r => r.img && !used.has(r.id));
+      const src = pool.length ? pool : ALL.filter(r => r.img);
+      return src[Math.floor(Math.random() * src.length)];
+    }
+    function next(){
+      round++; done = false;
+      const r = cur = pick(); used.add(r.id);
+      const artists = [...new Set(ALL.map(x => x.a))].filter(a => a !== r.a);
+      const near = shuffle(artists.filter(a => ALL.some(x => x.a === a && x.g.some(g => r.g.includes(g)))));
+      const wrong = [...new Set([...near, ...shuffle(artists)])].slice(0, 3);
+      const opts = shuffle([r.a, ...wrong]);
+      const inn = shell();
+      const hud = el('div', 'hud'); const h1 = el('span'); h1.append('Ronde ', el('b', null, `${round}/${ROUNDS}`)); const h2 = el('span'); h2.append('Score ', el('b', null, String(score))); hud.append(h1, h2); inn.appendChild(hud);
+      const pic = el('div', 'pic'); const img = new Image(); img.alt = ''; img.draggable = false; img.src = r.img; img.style.filter = `blur(${BLUR}px)`; pic.appendChild(img); inn.appendChild(pic);
+      const timer = el('div', 'timer'); const bar = el('i'); timer.appendChild(bar); inn.appendChild(timer);
+      const ch = el('div', 'choices'); const btns = opts.map(a => { const b = el('button', null, a); b.type = 'button'; b.addEventListener('click', () => answer(a)); ch.appendChild(b); return b; }); inn.appendChild(ch);
+      const rev = el('div', 'reveal'); inn.appendChild(rev);
+      const begin = () => {
+        t0 = performance.now();
+        const tickF = now => {
+          if (done) return;
+          const f = Math.min((now - t0) / TIME, 1);
+          img.style.filter = `blur(${(BLUR * Math.pow(1 - f, 1.6)).toFixed(2)}px)`; img.style.transform = `scale(${(1.15 - .15 * f).toFixed(3)})`;
+          bar.style.transform = `scaleX(${(1 - f).toFixed(3)})`;
+          if (f >= 1) answer(null); else raf = requestAnimationFrame(tickF);
+        };
+        raf = requestAnimationFrame(tickF);
+      };
+      if (img.complete) begin(); else { img.onload = begin; img.onerror = begin; }
+      function answer(a){
+        if (done) return; done = true; cancelAnimationFrame(raf);
+        const f = Math.min((performance.now() - t0) / TIME, 1);
+        img.style.transition = 'filter .4s, transform .4s'; img.style.filter = 'none'; img.style.transform = 'none';
+        const good = a === r.a; const pts = good ? Math.max(10, Math.round(100 * (1 - f))) : 0; score += pts;
+        btns.forEach(b => { b.disabled = true; if (b.textContent === r.a) b.classList.add('ok'); else if (b.textContent === a) b.classList.add('bad'); });
+        h2.lastChild.textContent = String(score);
+        rev.append(el('p', 'pts', good ? '+' + pts : (a ? 'Mis!' : 'Te laat!')));
+        const tl = el('p'); tl.append(el('b', null, r.a), ' – ' + r.t); rev.appendChild(tl);
+        const yr = r.oy || r.y; if (yr) rev.appendChild(el('small', null, String(yr)));
+        try { if (good) sfx.drop(); else sfx.tick(); } catch(e){}
+        const row = el('div', 'row');
+        const nx = el('button', 'roll', round < ROUNDS ? 'Volgende' : 'Uitslag'); nx.addEventListener('click', () => round < ROUNDS ? next() : end()); row.appendChild(nx);
+        const see = el('button', 'linkish', 'Toon in collectie'); see.addEventListener('click', () => { close(); showRecord(r); });
+        inn.append(row, see); nx.focus();
+      }
+    }
+    function end(){
+      const inn = shell(); const rec = score > best();
+      if (rec) store.set('dv-game-best', String(score));
+      inn.appendChild(el('p', 'big', String(score)));
+      inn.appendChild(el('p', 'center', rec ? 'Nieuw record!' : 'punten · je record is ' + best()));
+      const row = el('div', 'row'); const again = el('button', 'roll', 'Nog eens'); again.addEventListener('click', start);
+      const stop = el('button', 'roll ghost', 'Stoppen'); stop.addEventListener('click', menu); row.append(again, stop); inn.appendChild(row);
+      try { sfx.slide(); } catch(e){}
+    }
+    function close(){ done = true; cancelAnimationFrame(raf); box.hidden = true; }
+    // ---- second game: which one came out first? ----
+    const duel = (() => {
+      let streak = 0;
+      const pair = () => {
+        const pool = ALL.filter(r => r.sy < 9999);
+        for (let k = 0; k < 200; k++){
+          const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+          if (a.sy !== b.sy && a.a !== b.a) return [a, b];
+        }
+        return null;
+      };
+      function start(){ streak = 0; next(); }
+      function next(){
+        const pr = pair(); if (!pr) return close();
+        const inn = shell(); done = false;
+        const hud = el('div', 'hud'); const h1 = el('span'); h1.append('Op rij ', el('b', null, String(streak))); const h2 = el('span'); h2.append('Record ', el('b', null, String(best2()))); hud.append(h1, h2); inn.appendChild(hud);
+        inn.appendChild(el('p', 'center', 'Welke plaat kwam eerst uit? Tik op de oudste.'));
+        const duo = el('div', 'duo'); inn.appendChild(duo);
+        const rev = el('div', 'reveal'); inn.appendChild(rev);
+        const cards = pr.map(r => {
+          const b = el('button', 'dcard'); b.type = 'button';
+          const pic = el('div', 'dpic'); if (r.img){ const im = new Image(); im.alt = ''; im.src = r.img; im.draggable = false; pic.appendChild(im); } else pic.style.background = r.tint;
+          const yr = el('em', 'yr', String(r.sy));
+          b.append(pic, el('b', null, r.a), el('span', null, r.t), yr);
+          b.addEventListener('click', () => pick(r)); duo.appendChild(b); return b;
+        });
+        function pick(r){
+          if (done) return; done = true;
+          const old = pr[0].sy < pr[1].sy ? pr[0] : pr[1], good = r === old;
+          cards.forEach((c, i) => { c.disabled = true; c.classList.add('shown', pr[i] === old ? 'ok' : (pr[i] === r ? 'bad' : 'x')); });
+          if (good){ streak++; h1.lastChild.textContent = String(streak); try { sfx.drop(); } catch(e){} }
+          else { try { sfx.tick(); } catch(e){} }
+          const rec = !good && streak > best2(); if (rec) store.set('dv-game-best2', String(streak));
+          rev.appendChild(el('p', 'pts', good ? 'Juist!' : 'Mis!'));
+          if (!good) rev.appendChild(el('p', 'center', rec ? `Nieuw record: ${streak} op rij!` : `${streak} op rij · record ${best2()}`));
+          const row = el('div', 'row');
+          if (good){ const nx = el('button', 'roll', 'Volgende'); nx.addEventListener('click', next); row.appendChild(nx); nx.focus(); }
+          else { const again = el('button', 'roll', 'Nog eens'); again.addEventListener('click', start); const stop = el('button', 'roll ghost', 'Stoppen'); stop.addEventListener('click', menu); row.append(again, stop); again.focus(); }
+          inn.appendChild(row);
+        }
+        box.hidden = false; box.scrollTop = 0;
+      }
+      return { start };
+    })();
+    return { open(){ if (ALL.length) menu(); }, close };
+  })();
+  function showRecord(r){
+    state.q = ''; $('q').value = ''; state.genre = null; state.decade = null; state.colored = false; state.format = null; store.set('dv-fmt', '');
+    buildChips(); apply(); const k = LIST.findIndex(z => z.id === r.id); if (k >= 0) animateTo(k);
+  }
+  $('gameBtn').addEventListener('click', () => game.open());
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') game.close(); });
 
   // ---------- letters ----------
   function letterOf(r){

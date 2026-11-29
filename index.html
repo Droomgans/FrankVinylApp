@@ -46,6 +46,7 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .bar{display:flex;align-items:center;gap:8px}
 .brand{font-family:var(--f-display);font-weight:800;font-size:clamp(1.3rem,6vw,1.65rem);letter-spacing:.04em;text-transform:uppercase;line-height:1;margin:0;flex:1;min-width:0}
 .brand span{color:var(--amber);text-shadow:0 0 12px color-mix(in srgb,var(--amber) 60%,transparent)}
+@media (max-width:420px){.count{display:none}}
 .count{font-family:var(--f-mono);font-size:.75rem;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .iconbtn{appearance:none;border:1px solid var(--line);background:var(--floor);color:var(--ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative}
 .iconbtn[aria-expanded="true"]{border-color:var(--amber);color:var(--amber)}
@@ -79,6 +80,21 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .item.lit{scale:1.15}
 @media (prefers-reduced-motion:reduce){.item{transition:none}}
 .item.nodisc .disc{display:none}
+/* crate view: sleeves stand in a bin, pivot on their bottom edge, you flip them toward you */
+.stage.crate{perspective:900px;perspective-origin:50% -30%;touch-action:none}
+.stage.crate .item{top:auto;bottom:11%;margin-top:0;transform-origin:50% 100%}
+.stage.crate .item{transition:scale .45s cubic-bezier(.2,.8,.2,1),translate .45s cubic-bezier(.2,.8,.2,1)}
+.stage.crate .item.lit{scale:1.12;translate:0 calc(var(--S) * -0.12)}
+@media (prefers-reduced-motion:reduce){.stage.crate .item{transition:none}}
+.stage.crate .front{box-shadow:0 -1px 0 rgba(255,255,255,.18) inset,0 -10px 24px -8px rgba(0,0,0,.85)}
+.tab{position:absolute;top:-22px;height:24px;min-width:34px;padding:0 9px;border-radius:6px 6px 0 0;background:#d9cfbd;color:#1b1714;font:800 1rem var(--f-display);display:none;align-items:center;justify-content:center;box-shadow:0 -1px 0 rgba(255,255,255,.4) inset;transform:translateZ(1px)}
+.stage.crate .tab{display:flex}
+.cratefront{position:absolute;left:50%;bottom:0;width:calc(var(--S) * 1.22);margin-left:calc(var(--S) * -0.61);height:calc(11% + var(--S) * 0.1);z-index:5000;pointer-events:none;display:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 18%),repeating-linear-gradient(180deg,#3a2a1f 0 calc(var(--S) * .085),#33251b calc(var(--S) * .085) calc(var(--S) * .09)),#3a2a1f;
+  border-radius:6px 6px 0 0;box-shadow:0 -14px 30px -10px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12) inset}
+.stage.crate .cratefront{display:block}
+.cratefront .card-lbl{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#e8dfcd;color:#1b1714;font:800 1.5rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;padding:6px 14px 4px;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
+.cratefront .card-lbl small{display:block;font:500 .62rem var(--f-mono);letter-spacing:.08em;color:#6a5f52;text-align:center;margin-top:2px}
 .item.cd .disc .grooves{display:none}
 .item.cd .disc .lbl{inset:20%;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .item.cd .disc .lbl::after{inset:39.5%;box-shadow:0 0 0 3px rgba(220,225,232,.55)}
@@ -163,6 +179,10 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .sw i{width:48px;height:48px;border-radius:50%;display:block;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .sw i::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--night)}
 .sw span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .chip{font-size:.9rem;padding:9px 16px}
+.acctline{font-size:.95rem;margin:0}
+.acctline b{color:var(--amber)}
 .stats button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .spot{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid #cfc6b6}
 .spot .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -202,9 +222,12 @@ img{max-width:100%}
     <div class="bar">
       <h1 class="brand"><span class="plain" id="who">Mijn</span> <span>Vinyl</span></h1>
       <span class="count" id="count">…</span>
-      <button class="iconbtn" id="snd" aria-pressed="true" aria-label="Geluid aan of uit">
-        <svg id="sndOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
-        <svg id="sndOff" hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      <button class="iconbtn" id="viewBtn" aria-label="Weergave wisselen">
+        <svg id="icCrate" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 13h18v7H3z"/><path d="M6 13V6l2-2h8l2 2v7"/><path d="M9 4v9M15 4v9"/></svg>
+        <svg id="icFlow" hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="1"/><path d="M5 7l-3 1v8l3 1M19 7l3 1v8l-3 1"/></svg>
+      </button>
+      <button class="iconbtn" id="setBtn" aria-label="Instellingen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
       <button class="iconbtn" id="toggle" aria-expanded="false" aria-controls="panel" aria-label="Zoeken en filteren">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -232,6 +255,7 @@ img{max-width:100%}
   </footer>
   <div class="stats" id="stats" hidden role="dialog" aria-label="Statistieken"></div>
   <div class="stats setup" id="setup" hidden role="dialog" aria-label="Account"></div>
+  <div class="stats" id="settings" hidden role="dialog" aria-label="Instellingen"></div>
   <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-label="Tracklist"></div></div>
 </div>
 
@@ -275,7 +299,7 @@ img{max-width:100%}
       'Geen verbinding met Discogs. Controleer je internet.': "Can't reach Discogs. Check your internet connection.",
       'Discogs reageert niet. Probeer het straks opnieuw.': "Discogs isn't responding. Try again later.",
       'Nog geen platen': 'No records yet', 'Voeg platen toe aan je Discogs-collectie en vernieuw.': 'Add records to your Discogs collection and refresh.',
-      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Account en vernieuwen': 'Account and refresh',
+      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Instellingen': 'Settings', 'Weergave': 'View', 'Platenbak': 'Record crate', 'Geluid': 'Sound', 'Aan': 'On', 'Uit': 'Off', 'Ook te wisselen met de knop bovenaan.': 'You can also switch with the button at the top.', 'Discogs-account': 'Discogs account', 'Gekoppeld aan': 'Connected to', 'Account wijzigen': 'Change account', 'Account en vernieuwen': 'Account and refresh',
       'Geen platen gevonden met deze zoekopdracht of filters.': 'No records match this search or these filters.',
       'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
       'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
@@ -293,7 +317,7 @@ img{max-width:100%}
       'Formaten': 'Formats', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
       'Top 10 stijlen': 'Top 10 styles', 'Toegevoegd aan Discogs per jaar': 'Added to Discogs per year', 'Je gekleurd vinyl': 'Your coloured vinyl',
       'Tik op een plaat om ernaartoe te gaan.': 'Tap a record to jump to it.', 'Alle genres': 'All genres', 'Alle formaten': 'All formats',
-      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers'
+      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers', 'Weergave wisselen': 'Switch view'
     };
     const P = [
       [/^(\d+) van (\d+) platen opgehaald…$/, '$1 of $2 records fetched…'],
@@ -446,7 +470,7 @@ img{max-width:100%}
     const box = $('setup'); box.textContent = '';
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const inn = el('div', 'in'); box.appendChild(inn);
-    const top = el('div', 'top'); top.appendChild(el('h2', null, acct ? 'Account' : 'Welkom')); top.appendChild(langButton());
+    const top = el('div', 'top'); top.appendChild(el('h2', null, acct ? 'Account' : 'Welkom')); if (!acct) top.appendChild(langButton());
     if (acct && ALL.length){ const x = el('button', 'iconbtn'); x.setAttribute('aria-label', 'Sluiten'); x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.addEventListener('click', () => { box.hidden = true; }); top.appendChild(x); }
     inn.appendChild(top);
     const intro = el('p'); intro.append('Koppel je ', el('b', null, 'Discogs'), '-collectie. De app haalt je platen en hoezen zelf op en onthoudt ze op deze telefoon.'); inn.appendChild(intro);
@@ -476,7 +500,7 @@ img{max-width:100%}
     inn.appendChild(el('p', 'credit', 'Gegevens en hoezen van Discogs. Deze app is niet van Discogs.'));
     box.hidden = false;
   }
-  loadCollection(false);
+  setTimeout(() => loadCollection(false), 0);
 
   function apply(initial){
     const q = state.q.trim().toLowerCase();
@@ -498,7 +522,7 @@ img{max-width:100%}
     pos = target = start; vel = 0;
     render._last = null;
     buildLetters();
-    layout(); render(); settle();
+    layout(); applyView();
   }
 
   // ---------- disc look ----------
@@ -535,7 +559,8 @@ img{max-width:100%}
     flip.append(front, back);
     const halo = document.createElement('div'); halo.className = 'halo'; halo.style.background = r.tint;
     it.append(halo, disc, flip);
-    it._shade = shade; it._back = back; it._r = r;
+    const tb = document.createElement('div'); tb.className = 'tab'; tb.hidden = true; it.appendChild(tb);
+    it._shade = shade; it._back = back; it._r = r; it._tab = tb;
     return it;
   }
   function fillCard(r){
@@ -582,20 +607,51 @@ img{max-width:100%}
   window.addEventListener('resize', () => { layout(); render(); });
 
   const RANGE = 6;
+  let VIEW = store.get('dv-view') === 'crate' ? 'crate' : 'flow';
+  const coord = e => VIEW === 'crate' ? -e.clientY * 1.15 : e.clientX;   // crate: pull down to flip toward you
+  const crateFront = document.createElement('div'); crateFront.className = 'cratefront';
+  const crateLbl = document.createElement('div'); crateLbl.className = 'card-lbl'; crateLbl.append('A', document.createElement('small'));
+  crateFront.appendChild(crateLbl);
+  function applyView(){
+    stage.classList.toggle('crate', VIEW === 'crate');
+    $('icCrate').hidden = VIEW === 'crate'; $('icFlow').hidden = VIEW !== 'crate';
+    $('viewBtn').setAttribute('aria-pressed', String(VIEW === 'crate'));
+    if (!crateFront.isConnected) stage.appendChild(crateFront);
+    unsettle(); render(); settle();
+  }
+  $('viewBtn').addEventListener('click', () => { VIEW = VIEW === 'crate' ? 'flow' : 'crate'; store.set('dv-view', VIEW); applyView(); });
   function render(){
     if (!LIST.length) return;
-    const lo = Math.max(0, Math.floor(pos) - RANGE), hi = Math.min(LIST.length - 1, Math.ceil(pos) + RANGE);
+    const crate = VIEW === 'crate';
+    const lo = Math.max(0, Math.floor(pos) - (crate ? 2 : RANGE)), hi = Math.min(LIST.length - 1, Math.ceil(pos) + (crate ? 9 : RANGE));
     for (const [i, el] of els){ if (i < lo || i > hi){ el.remove(); els.delete(i); } }
     for (let i = lo; i <= hi; i++){
       let el = els.get(i);
-      if (!el){ el = make(LIST[i]); els.set(i, el); stage.appendChild(el); }
+      if (!el){
+        el = make(LIST[i]); els.set(i, el); stage.appendChild(el);
+        const L = letterOf(LIST[i]);
+        if (i === 0 || letterOf(LIST[i - 1]) !== L){ el._tab.hidden = false; el._tab.textContent = L; el._tab.style.left = (8 + ('#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(L) % 6) * 13) + '%'; }
+      }
       const d = i - pos, ad = Math.abs(d), sg = Math.sign(d), c = Math.min(ad, 1);
       const x = ad <= 1 ? d * S * 0.62 : sg * (S * 0.62 + (ad - 1) * S * 0.24);
       const z = -c * S * 0.5 - Math.max(ad - 1, 0) * 14;
       const ry = -sg * c * 64;
-      el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
-      el.style.zIndex = String(1000 - Math.round(ad * 10));
-      el._shade.style.opacity = (Math.min(ad, 4) * 0.13).toFixed(3);
+      if (crate){
+        // d < 0: already flipped toward you; d >= 0: still standing in the bin, leaning back
+        let ty, tz, rx;
+        if (d < 0){ const t = Math.min(-d, 1); rx = -10 + t * 95; ty = t * t * S * 0.6; tz = t * S * 0.08; }
+        else { rx = -10 - Math.min(d, 1) * 2; ty = -d * S * 0.085; tz = -d * S * 0.14; }
+        el.style.transform = `translateY(${ty.toFixed(1)}px) translateZ(${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg)`;
+        el.style.visibility = d < -1.1 ? 'hidden' : '';
+        el.style.opacity = d < -0.35 ? Math.max(0, 1 - (-d - 0.35) * 1.6).toFixed(3) : '';
+        el.style.zIndex = String(1000 - Math.round(d * 10));
+        el._shade.style.opacity = (d > 0 ? Math.min(d, 6) * 0.11 : Math.min(-d, 1) * 0.5).toFixed(3);
+      } else {
+        el.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg)`;
+        el.style.visibility = ''; el.style.opacity = '';
+        el.style.zIndex = String(1000 - Math.round(ad * 10));
+        el._shade.style.opacity = (Math.min(ad, 4) * 0.13).toFixed(3);
+      }
       el.classList.toggle('center', ad < 0.5);
     }
     const ci = Math.round(pos);
@@ -609,7 +665,8 @@ img{max-width:100%}
     if (fmtOf(r) !== 'Vinyl') sub.appendChild(Object.assign(document.createElement('span'), { className: 'ftag', textContent: fmtOf(r).toUpperCase() }));
     if (r.v){ const t = document.createElement('span'); t.className = 'vtag'; const i = document.createElement('i'); i.style.background = discBg(r.v); t.append(i, r.v.name); sub.appendChild(t); }
     $('count').textContent = `${Math.round(pos) + 1} / ${LIST.length}`;
-    const L = letterOf(r); document.querySelectorAll('.letters button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
+    const L = letterOf(r); if (crateLbl){ crateLbl.firstChild.nodeValue = L; crateLbl.lastChild.textContent = `${Math.round(pos) + 1} / ${LIST.length}`; }
+    document.querySelectorAll('.letters button').forEach(b => b.classList.toggle('on', b.dataset.l === L));
   }
 
   // ---------- motion ----------
@@ -645,17 +702,18 @@ img{max-width:100%}
   stage.addEventListener('pointerdown', e => {
     if (!LIST.length || e.button > 0) return;
     if (anim) cancelAnimationFrame(anim), anim = null;
-    drag = { x: e.clientX, y: e.clientY, p: pos, t: performance.now(), lx: e.clientX, lt: performance.now(), v: 0, moved: false, target: e.target.closest('.item') };
+    const c0 = coord(e);
+    drag = { x: c0, p: pos, t: performance.now(), lx: c0, lt: performance.now(), v: 0, moved: false, target: e.target.closest('.item') };
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', e => {
     if (!drag) return;
-    const dx = e.clientX - drag.x;
+    const cx = coord(e), dx = cx - drag.x;
     if (flippedId !== null) return;
     if (!drag.moved && Math.abs(dx) > 6){ drag.moved = true; stage.classList.add('dragging'); unsettle(); }
     if (!drag.moved) return;
     const now = performance.now(), dt = Math.max(1, now - drag.lt);
-    drag.v = 0.8 * ((e.clientX - drag.lx) / dt) + 0.2 * drag.v; drag.lx = e.clientX; drag.lt = now;
+    drag.v = 0.8 * ((cx - drag.lx) / dt) + 0.2 * drag.v; drag.lx = cx; drag.lt = now;
     let p = drag.p - dx / (S * 0.42);
     if (p < 0) p = p * 0.35; if (p > LIST.length - 1) p = LIST.length - 1 + (p - LIST.length + 1) * 0.35;
     pos = p; render();
@@ -709,10 +767,7 @@ img{max-width:100%}
   // ---------- sound (synthesised, no files) ----------
   const sfx = (() => {
     let ctx = null, noise = null, on = store.get('dv-sound') !== 'off';
-    const btn = $('snd');
-    const paint = () => { btn.setAttribute('aria-pressed', String(on)); $('sndOn').hidden = !on; $('sndOff').hidden = on; };
-    paint();
-    btn.addEventListener('click', () => { on = !on; store.set('dv-sound', on ? 'on' : 'off'); paint(); if (on) wake(), tick(); });
+    const setOn = v => { on = v; store.set('dv-sound', on ? 'on' : 'off'); if (on) wake(), tick(); };
     function wake(){
       try {
         if (!ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); }
@@ -759,7 +814,7 @@ img{max-width:100%}
       g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
       o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.05);
     }
-    return { tick, slide(){ whoosh(); }, drop(){ thump(); } };
+    return { tick, slide(){ whoosh(); }, drop(){ thump(); }, get on(){ return on; }, setOn };
   })();
 
   // ---------- what do I play tonight ----------
@@ -798,11 +853,7 @@ img{max-width:100%}
     const top = el('div', 'top'); top.appendChild(el('h2', null, 'Je collectie'));
     const x = el('button', 'iconbtn'); x.setAttribute('aria-label', 'Sluiten');
     x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    x.addEventListener('click', closeStats);
-    const gear = el('button', 'iconbtn'); gear.setAttribute('aria-label', 'Account en vernieuwen');
-    gear.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
-    gear.addEventListener('click', () => { closeStats(); openSetup(); });
-    top.append(langButton(), gear, x); inn.appendChild(top);
+    x.addEventListener('click', closeStats); top.appendChild(x); inn.appendChild(top);
     const go = fn => () => { closeStats(); fn(); buildChips(); apply(); };
     const reset = () => { state.q = ''; $('q').value = ''; state.genre = null; state.decade = null; state.colored = false; };
 
@@ -876,6 +927,43 @@ img{max-width:100%}
   function closeStats(){ $('stats').hidden = true; }
   $('statsBtn').addEventListener('click', () => { if (ALL.length) openStats(); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeStats(); });
+
+  // ---------- settings ----------
+  const acctSection = (inn, el) => {
+    const sec = el('div', 'sec'); sec.appendChild(el('h3', null, 'Discogs-account'));
+    const p = el('p', 'acctline'); p.append('Gekoppeld aan ', el('b', null, acct ? acct.user : '–')); sec.appendChild(p);
+    const row = el('div', 'opts');
+    const ch = el('button', 'roll ghost', 'Account wijzigen'); ch.type = 'button'; ch.addEventListener('click', () => { closeSettings(); openSetup(); });
+    const rf = el('button', 'roll ghost', 'Collectie vernieuwen'); rf.type = 'button'; rf.addEventListener('click', () => { closeSettings(); loadCollection(true); });
+    row.append(ch, rf); sec.appendChild(row); inn.appendChild(sec);
+  };
+  function openSettings(){
+    const box = $('settings'); box.textContent = '';
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const inn = el('div', 'in'); box.appendChild(inn);
+    const top = el('div', 'top'); top.appendChild(el('h2', null, 'Instellingen'));
+    const x = el('button', 'iconbtn'); x.setAttribute('aria-label', 'Sluiten');
+    x.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.addEventListener('click', closeSettings); top.appendChild(x); inn.appendChild(top);
+    const group = (title, opts, cur, pick, note) => {
+      const sec = el('div', 'sec'); sec.appendChild(el('h3', null, title)); if (note) sec.appendChild(el('p', 'note', note));
+      const row = el('div', 'opts'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', title);
+      opts.forEach(([v, label]) => {
+        const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(v === cur()));
+        b.addEventListener('click', () => { pick(v); row.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-pressed', String(opts[i][0] === cur()))); });
+        row.appendChild(b);
+      });
+      sec.appendChild(row); inn.appendChild(sec);
+    };
+    group('Weergave', [['flow', 'Cover flow'], ['crate', 'Platenbak']], () => VIEW, v => { if (v !== VIEW){ VIEW = v; store.set('dv-view', VIEW); applyView(); } }, 'Ook te wisselen met de knop bovenaan.');
+    group('Geluid', [[true, 'Aan'], [false, 'Uit']], () => sfx.on, v => sfx.setOn(v));
+    group('Taal / Language', [['nl', 'Nederlands'], ['en', 'English']], () => LANG, v => { if (v !== LANG){ store.set('dv-lang', v); location.reload(); } });
+    if (typeof acctSection === 'function') acctSection(inn, el);
+    box.hidden = false; box.scrollTop = 0;
+  }
+  function closeSettings(){ $('settings').hidden = true; }
+  $('setBtn').addEventListener('click', openSettings);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
 
   // ---------- letters ----------
   function letterOf(r){ const c = (r.s[0] || '#').toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; }

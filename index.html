@@ -273,6 +273,22 @@ img{max-width:100%}
     set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
   };
   state.format = store.get('dv-fmt') || null;
+  const SORTS = ['artist-orig', 'artist-press', 'title', 'year-old', 'year-new', 'added'];
+  let SORT = SORTS.includes(store.get('dv-sort')) ? store.get('dv-sort') : 'artist-orig';
+  const tSort = r => r.t.replace(/^(the|de|a|an)\s+/i, '').replace(/^[^a-z0-9]+/i, '').toLowerCase();
+  const nl = (a, b) => a.localeCompare(b, 'nl');
+  function sortCmp(){
+    const art = (a, b) => nl(a.s, b.s), tit = (a, b) => nl(a.t, b.t);
+    switch (SORT){
+      case 'artist-press': return (a, b) => art(a, b) || (a.y || 9999) - (b.y || 9999) || tit(a, b);
+      case 'title': return (a, b) => nl(tSort(a), tSort(b)) || art(a, b);
+      case 'year-old': return (a, b) => a.sy - b.sy || art(a, b) || tit(a, b);
+      case 'year-new': return (a, b) => (b.sy % 9999) - (a.sy % 9999) || art(a, b) || tit(a, b);
+      case 'added': return (a, b) => nl(b.add || '', a.add || '') || art(a, b);
+      default: return (a, b) => art(a, b) || a.sy - b.sy || tit(a, b);
+    }
+  }
+  const isAlpha = () => SORT === 'artist-orig' || SORT === 'artist-press' || SORT === 'title';
   // ---------- language (Dutch source text, English translated on the fly) ----------
   const LANG = (() => { const v = store.get('dv-lang'); if (v === 'nl' || v === 'en') return v; return /^nl\b/i.test(navigator.language || '') ? 'nl' : 'en'; })();
   document.documentElement.lang = LANG;
@@ -299,7 +315,7 @@ img{max-width:100%}
       'Geen verbinding met Discogs. Controleer je internet.': "Can't reach Discogs. Check your internet connection.",
       'Discogs reageert niet. Probeer het straks opnieuw.': "Discogs isn't responding. Try again later.",
       'Nog geen platen': 'No records yet', 'Voeg platen toe aan je Discogs-collectie en vernieuw.': 'Add records to your Discogs collection and refresh.',
-      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Instellingen': 'Settings', 'Weergave': 'View', 'Platenbak': 'Record crate', 'Geluid': 'Sound', 'Aan': 'On', 'Uit': 'Off', 'Ook te wisselen met de knop bovenaan.': 'You can also switch with the button at the top.', 'Discogs-account': 'Discogs account', 'Gekoppeld aan': 'Connected to', 'Account wijzigen': 'Change account', 'Account en vernieuwen': 'Account and refresh',
+      'Je collectie wordt opgehaald bij Discogs…': 'Fetching your collection from Discogs…', 'Sluiten': 'Close', 'Sortering': 'Sort order', 'Artiest, dan oorspronkelijk jaar': 'Artist, then original year', 'Artiest, dan persjaar': 'Artist, then pressing year', 'Titel A–Z': 'Title A–Z', 'Oudste eerst': 'Oldest first', 'Nieuwste eerst': 'Newest first', 'Laatst toegevoegd': 'Recently added', 'Wordt onthouden op dit toestel.': 'Remembered on this device.', 'Instellingen': 'Settings', 'Weergave': 'View', 'Platenbak': 'Record crate', 'Geluid': 'Sound', 'Aan': 'On', 'Uit': 'Off', 'Ook te wisselen met de knop bovenaan.': 'You can also switch with the button at the top.', 'Discogs-account': 'Discogs account', 'Gekoppeld aan': 'Connected to', 'Account wijzigen': 'Change account', 'Account en vernieuwen': 'Account and refresh',
       'Geen platen gevonden met deze zoekopdracht of filters.': 'No records match this search or these filters.',
       'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
       'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
@@ -404,16 +420,20 @@ img{max-width:100%}
   }
   const detKey = id => 'dv-d-' + id;
   const getDet = id => { try { return JSON.parse(store.get(detKey(id)) || 'null'); } catch(e){ return null; } };
+  const getMy = mid => { if (!mid) return null; const v = store.get('dv-m-' + mid); return v ? (+v || null) : null; };
+  const hasMy = mid => store.get('dv-m-' + mid) != null;
   function finish(r){
     const d = getDet(r.id);
-    if (d){ r.oy = d.oy && d.oy !== r.y ? d.oy : null; r.tl = d.tl; r.co = d.co; }
+    if (d){ r.tl = d.tl; r.co = d.co; }
+    const oy = d && d.oy || getMy(r.mid);
+    r.oy = oy && oy !== r.y ? oy : null;
     r.sy = r.oy || r.y || 9999;
     r.hay = [r.a, r.t, r.l, r.c, r.fm || '', ...r.st, ...((r.tl || []).map(t => t.t))].join(' ').toLowerCase();
     return r;
   }
   function useRecords(recs, keepPos){
     ALL = recs.map(finish);
-    ALL.sort((a, b) => a.s.localeCompare(b.s, 'nl') || a.sy - b.sy || a.t.localeCompare(b.t, 'nl'));
+    ALL.sort(sortCmp());
     buildChips(); apply(true);
   }
   let urgent = 0;
@@ -423,19 +443,42 @@ img{max-width:100%}
     const rel = await api('/releases/' + r.id);
     d = { tl: (rel.tracklist || []).filter(t => t.type_ === 'track' || t.type_ === 'heading').map(t => ({ p: t.position || '', t: t.title, d: t.duration || '' })), co: rel.country || '', oy: null };
     if (onTracks) onTracks(d);
-    if (r.mid){ try { const m = await api('/masters/' + r.mid); d.oy = m.year || null; } catch(e){} }
+    if (r.mid){ if (hasMy(r.mid)) d.oy = getMy(r.mid); else { try { const m = await api('/masters/' + r.mid); d.oy = m.year || null; store.set('dv-m-' + r.mid, String(d.oy || 0)); } catch(e){} } }
     store.set(detKey(r.id), JSON.stringify(d));
     return d;
   }
   let bgRun = 0;
+  // re-sort once original release years have come in, keeping the record you are on
+  function resort(){
+    ALL.forEach(finish);
+    const sorted = ALL.slice().sort(sortCmp());
+    if (sorted.every((r, i) => r === ALL[i])) return true;
+    if (anim || drag || flippedId !== null || !$('sheet').hidden) return false;
+    const cur = LIST[Math.round(pos)];
+    ALL = sorted; apply(false);
+    const i = cur ? LIST.findIndex(r => r.id === cur.id) : -1;
+    if (i > 0){ unsettle(); pos = target = i; render._last = null; render(); settle(); }
+    return true;
+  }
   async function background(){
-    const run = ++bgRun;
+    const run = ++bgRun; let n = 0;
+    // step 1: original release years first (one call per record), so the sort is right quickly
+    for (const r of ALL.slice()){
+      if (run !== bgRun) return;
+      if (!r.mid || hasMy(r.mid) || getDet(r.id)) continue;
+      while (urgent > 0) await sleep(1500);
+      try { const m = await api('/masters/' + r.mid); store.set('dv-m-' + r.mid, String(m.year || 0)); if (++n % 20 === 0) resort(); }
+      catch(e){ if (e.status === 404) store.set('dv-m-' + r.mid, '0'); else if (e.status === 429 || e.status === 0) await sleep(30000); }
+    }
+    while (run === bgRun && !resort()) await sleep(4000);
+    // step 2: tracklists and country
     for (const r of ALL.slice()){
       if (run !== bgRun) return;
       if (getDet(r.id)) continue;
       while (urgent > 0) await sleep(1500);
-      try { await loadDetails(r); } catch(e){ if (e.status === 429 || e.status === 0) await sleep(30000); }
+      try { await loadDetails(r); if (++n % 25 === 0) resort(); } catch(e){ if (e.status === 429 || e.status === 0) await sleep(30000); }
     }
+    while (run === bgRun && !resort()) await sleep(4000);
   }
   function status(t, sub){ $('nArtist').textContent = t; $('nTitle').textContent = sub || ''; $('nSub').textContent = ''; }
   async function loadCollection(force){
@@ -630,7 +673,7 @@ img{max-width:100%}
       if (!el){
         el = make(LIST[i]); els.set(i, el); stage.appendChild(el);
         const L = letterOf(LIST[i]);
-        if (i === 0 || letterOf(LIST[i - 1]) !== L){ el._tab.hidden = false; el._tab.textContent = L; el._tab.style.left = (8 + ('#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(L) % 6) * 13) + '%'; }
+        if (i === 0 || letterOf(LIST[i - 1]) !== L){ el._tab.hidden = false; el._tab.textContent = L; el._tab.style.left = (8 + (keyIndex(L) % 6) * 13) + '%'; }
       }
       const d = i - pos, ad = Math.abs(d), sg = Math.sign(d), c = Math.min(ad, 1);
       const x = ad <= 1 ? d * S * 0.62 : sg * (S * 0.62 + (ad - 1) * S * 0.24);
@@ -956,23 +999,38 @@ img{max-width:100%}
       sec.appendChild(row); inn.appendChild(sec);
     };
     group('Weergave', [['flow', 'Cover flow'], ['crate', 'Platenbak']], () => VIEW, v => { if (v !== VIEW){ VIEW = v; store.set('dv-view', VIEW); applyView(); } }, 'Ook te wisselen met de knop bovenaan.');
+    group('Sortering', [['artist-orig', 'Artiest, dan oorspronkelijk jaar'], ['artist-press', 'Artiest, dan persjaar'], ['title', 'Titel A–Z'], ['year-old', 'Oudste eerst'], ['year-new', 'Nieuwste eerst'], ['added', 'Laatst toegevoegd']],
+      () => SORT, v => { if (v === SORT) return; SORT = v; store.set('dv-sort', v); resortKeep(); }, 'Wordt onthouden op dit toestel.');
     group('Geluid', [[true, 'Aan'], [false, 'Uit']], () => sfx.on, v => sfx.setOn(v));
     group('Taal / Language', [['nl', 'Nederlands'], ['en', 'English']], () => LANG, v => { if (v !== LANG){ store.set('dv-lang', v); location.reload(); } });
     if (typeof acctSection === 'function') acctSection(inn, el);
     box.hidden = false; box.scrollTop = 0;
   }
   function closeSettings(){ $('settings').hidden = true; }
+  function resortKeep(){
+    const cur = LIST[Math.round(pos)];
+    ALL.sort(sortCmp()); apply(false);
+    const i = cur ? LIST.findIndex(r => r.id === cur.id) : -1;
+    if (i > 0){ unsettle(); pos = target = i; render._last = null; render(); settle(); }
+  }
   $('setBtn').addEventListener('click', openSettings);
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
 
   // ---------- letters ----------
-  function letterOf(r){ const c = (r.s[0] || '#').toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; }
+  function letterOf(r){
+    if (SORT === 'year-old' || SORT === 'year-new') return r.sy < 9999 ? "'" + String(Math.floor(r.sy / 10) * 10).slice(2) : '?';
+    if (SORT === 'added') return r.add ? "'" + r.add.slice(2, 4) : '?';
+    const c = ((SORT === 'title' ? tSort(r) : r.s)[0] || '#').toUpperCase(); return /[A-Z]/.test(c) ? c : '#';
+  }
+  function keyIndex(L){ const box = $('letters'); return box._keys ? Math.max(0, box._keys.indexOf(L)) : 0; }
   function buildLetters(){
     const box = $('letters'); box.textContent = '';
     const first = {}; LIST.forEach((r, i) => { const L = letterOf(r); if (!(L in first)) first[L] = i; });
-    '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(L => {
+    const keys = isAlpha() ? '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') : Object.keys(first);
+    box._keys = keys;
+    keys.forEach(L => {
       const b = document.createElement('button'); b.textContent = L; b.dataset.l = L; b.disabled = !(L in first);
-      b.setAttribute('aria-label', L === '#' ? 'Cijfers' : 'Letter ' + L);
+      b.setAttribute('aria-label', L === '#' ? 'Cijfers' : /^[A-Z]$/.test(L) ? 'Letter ' + L : L);
       b.addEventListener('click', () => { if (L in first) animateTo(first[L]); });
       box.appendChild(b);
     });

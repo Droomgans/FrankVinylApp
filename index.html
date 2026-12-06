@@ -251,6 +251,14 @@ img{max-width:100%}
 .setup .row{display:flex;gap:8px;flex-wrap:wrap}
 .card a.sbtn{color:#efe9dd;font-size:.9rem;margin-top:0}
 .credit{font-size:.7rem;color:var(--dim);text-align:center;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:min(92vw,420px);display:flex;align-items:center;gap:12px;background:#1d1922;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.9rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+.toast.bad{border-color:#ff8a7a}
+.toast button{appearance:none;flex:none;font:600 .85rem var(--f-body);color:var(--night);background:var(--amber);border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
+.setup summary{cursor:pointer;color:var(--amber);font-size:.9rem;font-weight:600}
+.setup ol{margin:10px 0;padding-left:1.4em;color:var(--dim);font-size:.9rem;line-height:1.55}
+.setup ol li{margin-bottom:4px}
+.setup a.roll{text-decoration:none;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -372,10 +380,24 @@ img{max-width:100%}
       'Formaten': 'Formats', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
       'Top 10 stijlen': 'Top 10 styles', 'Toegevoegd aan Discogs per jaar': 'Added to Discogs per year', 'Je gekleurd vinyl': 'Your coloured vinyl',
       'Tik op een plaat om ernaartoe te gaan.': 'Tap a record to jump to it.', 'Alle genres': 'All genres', 'Alle formaten': 'All formats',
-      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers', 'Weergave wisselen': 'Switch view'
+      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers',
+      'Persoonlijke sleutel (token van Discogs)': 'Personal token (from Discogs)', 'Hoe maak ik een sleutel?': 'How do I create a token?',
+      'Tik op de knop hieronder. Log in op Discogs als dat gevraagd wordt.': 'Tap the button below. Log in to Discogs if asked.',
+      'Je komt bij Settings › Developers. Tik daar op "Generate new token".': 'You land on Settings › Developers. Tap "Generate new token" there.',
+      'Kopieer de lange code die verschijnt (lang indrukken, dan Kopiëren).': 'Copy the long code that appears (long-press, then Copy).',
+      'Kom terug naar deze app, plak de code in het vak "Persoonlijke sleutel" en tik op "Opslaan en laden".': 'Come back to this app, paste the code into the "Personal token" box and tap "Save and load".',
+      'De sleutel blijft alleen op deze telefoon. Je vindt dit scherm terug via Instellingen › Account wijzigen.': 'The token stays on this phone only. You can find this screen again under Settings › Change account.',
+      'Collectie vernieuwen…': 'Refreshing collection…', 'Even geduld, de collectie wordt al vernieuwd…': 'Hold on, the collection is already refreshing…',
+      'Opnieuw': 'Try again', 'Oplossen': 'Fix it', 'Persoonlijke sleutel: ingesteld': 'Personal token: set', 'Persoonlijke sleutel: nog niet ingesteld': 'Personal token: not set yet',
+      'Discogs aanvaardt je persoonlijke sleutel niet. Maak een nieuwe aan en plak die bij Account.': "Discogs doesn't accept your personal token. Create a new one and paste it under Account.",
+      'Discogs vraagt nu een persoonlijke sleutel om je collectie op te halen. Zo los je het op:': 'Discogs now asks for a personal token to fetch your collection. Here is how to fix it:',
+      'Geen internetverbinding. Controleer wifi of mobiele data en probeer opnieuw.': 'No internet connection. Check Wi-Fi or mobile data and try again.',
+      'Discogs krijgt even te veel aanvragen. Wacht een minuut en tik dan op Opnieuw.': 'Discogs is getting too many requests. Wait a minute, then tap Try again.', 'Weergave wisselen': 'Switch view'
     };
     const P = [
       [/^(\d+) van (\d+) platen opgehaald…$/, '$1 of $2 records fetched…'],
+      [/^Vernieuwen… (\d+) van (\d+) platen$/, 'Refreshing… $1 of $2 records'], [/^Niets veranderd: (\d+) platen\.$/, 'No changes: $1 records.'],
+      [/^Bijgewerkt: (.*)\.$/, (m, x) => 'Updated: ' + x.replace(' platen', ' records').replace(' nieuw', ' new').replace(' weg', ' removed') + '.'],
       [/^(\d{4}) \(deze persing (\d{4})\)$/, '$1 (this pressing $2)'], [/^(\d{4}) · persing (\d{4})$/, '$1 · pressing $2'],
       [/^oudste: (.*)$/, 'oldest: $1'], [/^Je record: (\d+) punten$/, 'Your record: $1 points'], [/^Record: (\d+) punten$/, 'Record: $1 points'], [/^Record: (\d+) op rij$/, 'Record: $1 in a row'], [/^Nieuw record: (\d+) op rij!$/, 'New record: $1 in a row!'], [/^(\d+) op rij · record (\d+)$/, '$1 in a row · record $2'], [/^punten · je record is (\d+)$/, 'points · your record is $1'],
       [/^Een hoes uit je collectie verschijnt wazig en wordt langzaam scherper\. Raad de artiest: hoe sneller, hoe meer punten\. (\d+) rondes\.$/, 'A sleeve from your collection appears blurred and slowly sharpens. Guess the artist: the faster, the more points. $1 rounds.'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
@@ -415,7 +437,7 @@ img{max-width:100%}
   let acct = null; try { acct = JSON.parse(store.get('dv-acct') || 'null'); } catch(e){}
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let nextSlot = 0;
-  async function api(path){
+  async function api(path, fast){
     const gap = acct && acct.token ? 1100 : 2500;          // Discogs: 25/min anonymous, 60/min with a token
     const now = Date.now(), at = Math.max(now, nextSlot); nextSlot = at + gap;
     if (at > now) await sleep(at - now);
@@ -423,7 +445,7 @@ img{max-width:100%}
       let res;
       try { res = await fetch(API + path, { headers: acct && acct.token ? { Authorization: 'Discogs token=' + acct.token } : {} }); }
       catch(e){ const er = new Error('net'); er.status = 0; throw er; }
-      if (res.status === 429){ await sleep(60000); continue; }
+      if (res.status === 429){ if (fast) break; await sleep(60000); continue; }
       if (!res.ok){ const er = new Error('http'); er.status = res.status; throw er; }
       return res.json();
     }
@@ -521,35 +543,73 @@ img{max-width:100%}
     while (run === bgRun && !resort()) await sleep(4000);
   }
   function status(t, sub){ $('nArtist').textContent = t; $('nTitle').textContent = sub || ''; $('nSub').textContent = ''; }
+  // ---------- refresh feedback ----------
+  let toastT = 0;
+  function toast(msg, o){
+    let t = $('toast');
+    if (!t){ t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    clearTimeout(toastT); t.textContent = '';
+    if (!msg){ t.hidden = true; return; }
+    o = o || {};
+    t.classList.toggle('bad', !!o.bad);
+    const sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
+    sp.addEventListener('click', () => { if (o.ms) toast(null); });
+    if (o.btn){ const b = document.createElement('button'); b.type = 'button'; b.textContent = o.btn; b.addEventListener('click', () => { toast(null); o.act(); }); t.appendChild(b); }
+    t.hidden = false;
+    if (o.ms) toastT = setTimeout(() => { t.hidden = true; }, o.ms);
+  }
+  function problem(e){
+    const again = { btn: 'Opnieuw', act: () => loadCollection(true) };
+    if (e.status === 401 || e.status === 403){
+      const msg = acct && acct.token ? 'Discogs aanvaardt je persoonlijke sleutel niet. Maak een nieuwe aan en plak die bij Account.'
+        : 'Discogs vraagt nu een persoonlijke sleutel om je collectie op te halen. Zo los je het op:';
+      return { msg, kind: 'auth', setup: true, btn: 'Oplossen', act: () => openSetup(msg, 'auth') };
+    }
+    if (e.status === 404){ const msg = 'Deze gebruikersnaam bestaat niet op Discogs.'; return { msg, setup: true, btn: 'Account', act: () => openSetup(msg) }; }
+    if (e.status === 0) return { msg: 'Geen internetverbinding. Controleer wifi of mobiele data en probeer opnieuw.', ...again };
+    if (e.status === 429) return { msg: 'Discogs krijgt even te veel aanvragen. Wacht een minuut en tik dan op Opnieuw.', ...again };
+    return { msg: 'Discogs reageert niet. Probeer het straks opnieuw.', ...again };
+  }
+  let loading = false;
   async function loadCollection(force){
     if (!acct || !acct.user) { openSetup(); return; }
+    if (loading){ if (force) toast('Even geduld, de collectie wordt al vernieuwd…', { ms: 3000 }); return; }
     $('who').textContent = acct.user;
     const key = 'dv-col-' + acct.user.toLowerCase();
     let cached = null; try { cached = JSON.parse(store.get(key) || 'null'); } catch(e){}
-    if (cached && cached.recs){ useRecords(cached.recs); background(); if (!force && Date.now() - cached.at < 6 * 3600e3) return; }
+    const shown = !!(cached && cached.recs);
+    if (shown){ if (!ALL.length){ useRecords(cached.recs); background(); } if (!force && Date.now() - cached.at < 6 * 3600e3) return; }
     else status('Platen laden', 'Je collectie wordt opgehaald bij Discogs…');
+    if (force && shown) toast('Collectie vernieuwen…');
+    loading = true; urgent++;
     try {
+      if (navigator.onLine === false){ const er = new Error('net'); er.status = 0; throw er; }
       let page = 1, pages = 1; const recs = [];
       do {
-        const d = await api(`/users/${encodeURIComponent(acct.user)}/collection/folders/0/releases?per_page=100&page=${page}`);
+        const d = await api(`/users/${encodeURIComponent(acct.user)}/collection/folders/0/releases?per_page=100&page=${page}`, true);
         pages = d.pagination ? d.pagination.pages : 1;
         (d.releases || []).forEach(it => recs.push(toRec(it)));
-        if (!cached) status('Platen laden', `${recs.length} van ${d.pagination ? d.pagination.items : recs.length} platen opgehaald…`);
+        const tot = d.pagination ? d.pagination.items : recs.length;
+        if (!shown) status('Platen laden', `${recs.length} van ${tot} platen opgehaald…`);
+        else if (force && pages > 1) toast(`Vernieuwen… ${recs.length} van ${tot} platen`);
         page++;
       } while (page <= pages);
       store.set(key, JSON.stringify({ at: Date.now(), recs }));
-      const changed = !cached || cached.recs.length !== recs.length || cached.recs.some((r, i) => r.id !== recs[i].id);
+      const was = new Set(shown ? cached.recs.map(r => r.id) : []), now = new Set(recs.map(r => r.id));
+      const added = shown ? recs.filter(r => !was.has(r.id)).length : 0, gone = shown ? cached.recs.filter(r => !now.has(r.id)).length : 0;
+      const changed = !shown || cached.recs.length !== recs.length || cached.recs.some((r, i) => r.id !== recs[i].id);
       if (changed){ useRecords(recs); background(); }
       if (!recs.length) status('Nog geen platen', 'Voeg platen toe aan je Discogs-collectie en vernieuw.');
+      if (force && shown) toast(added || gone ? `Bijgewerkt: ${recs.length} platen${added ? `, ${added} nieuw` : ''}${gone ? `, ${gone} weg` : ''}.` : `Niets veranderd: ${recs.length} platen.`, { ms: 5000 });
     } catch(e){
-      if (cached) return;
-      const msg = e.status === 404 ? 'Deze gebruikersnaam bestaat niet op Discogs.' : (e.status === 401 || e.status === 403) ? 'Deze collectie is privé. Vul een persoonlijke sleutel in.' : e.status === 0 ? 'Geen verbinding met Discogs. Controleer je internet.' : 'Discogs reageert niet. Probeer het straks opnieuw.';
-      openSetup(msg);
-    }
+      const p = problem(e);
+      if (!shown || (force && p.setup)){ toast(null); openSetup(p.msg, p.kind); }
+      else if (force || p.kind === 'auth') toast(p.msg, { bad: true, btn: p.btn, act: p.act, ms: 15000 });
+    } finally { loading = false; urgent--; }
   }
 
   // ---------- account ----------
-  function openSetup(err){
+  function openSetup(err, kind){
     const box = $('setup'); box.textContent = '';
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const inn = el('div', 'in'); box.appendChild(inn);
@@ -559,11 +619,18 @@ img{max-width:100%}
     const intro = el('p'); intro.append('Koppel je ', el('b', null, 'Discogs'), '-collectie. De app haalt je platen en hoezen zelf op en onthoudt ze op deze telefoon.'); inn.appendChild(intro);
     const form = document.createElement('form'); form.className = 'in'; form.style.gap = '14px';
     const l1 = el('label', null, 'Discogs-gebruikersnaam'); const u = document.createElement('input'); u.id = 'su'; u.autocomplete = 'username'; u.autocapitalize = 'none'; u.spellcheck = false; u.required = true; u.value = acct ? acct.user : ''; l1.appendChild(u);
-    const l2 = el('label', null, 'Persoonlijke sleutel (enkel nodig als je collectie privé is)'); const k = document.createElement('input'); k.id = 'sk'; k.type = 'password'; k.autocomplete = 'off'; k.value = acct && acct.token || ''; l2.appendChild(k);
-    const help = el('p'); const link = el('a', null, 'Discogs-instellingen, Developers'); link.href = 'https://www.discogs.com/settings/developers'; link.target = '_blank'; link.rel = 'noopener';
-    help.append('Een sleutel maak je aan via ', link, ' en dan "Generate new token". Hij blijft alleen op deze telefoon.');
-    form.append(l1, l2, help);
+    const l2 = el('label', null, 'Persoonlijke sleutel (token van Discogs)'); const k = document.createElement('input'); k.id = 'sk'; k.type = 'password'; k.autocomplete = 'off'; k.value = acct && acct.token || ''; l2.appendChild(k);
+    const help = document.createElement('details'); help.open = kind === 'auth' || !(acct && acct.token);
+    help.appendChild(el('summary', null, 'Hoe maak ik een sleutel?'));
+    const ol = el('ol');
+    ['Tik op de knop hieronder. Log in op Discogs als dat gevraagd wordt.',
+     'Je komt bij Settings › Developers. Tik daar op "Generate new token".',
+     'Kopieer de lange code die verschijnt (lang indrukken, dan Kopiëren).',
+     'Kom terug naar deze app, plak de code in het vak "Persoonlijke sleutel" en tik op "Opslaan en laden".'].forEach(t => ol.appendChild(el('li', null, t)));
+    const link = el('a', 'roll ghost', 'Open Discogs › Developers ↗'); link.href = 'https://www.discogs.com/settings/developers'; link.target = '_blank'; link.rel = 'noopener';
+    help.append(ol, link, el('p', null, 'De sleutel blijft alleen op deze telefoon. Je vindt dit scherm terug via Instellingen › Account wijzigen.'));
     if (err) form.appendChild(el('p', 'err', err));
+    form.append(l1, l2, help);
     const row = el('div', 'row'); const go = el('button', 'roll', 'Opslaan en laden'); go.type = 'submit'; row.appendChild(go);
     if (acct && ALL.length){
       const rf = el('button', 'roll ghost', 'Collectie vernieuwen'); rf.type = 'button';
@@ -581,7 +648,8 @@ img{max-width:100%}
     });
     inn.appendChild(form);
     inn.appendChild(el('p', 'credit', 'Gegevens en hoezen van Discogs. Deze app is niet van Discogs.'));
-    box.hidden = false;
+    box.hidden = false; box.scrollTop = 0;
+    if (kind === 'auth') setTimeout(() => k.focus({ preventScroll: true }), 0);
   }
   setTimeout(() => loadCollection(false), 0);
 
@@ -1015,6 +1083,7 @@ img{max-width:100%}
   const acctSection = (inn, el) => {
     const sec = el('div', 'sec'); sec.appendChild(el('h3', null, 'Discogs-account'));
     const p = el('p', 'acctline'); p.append('Gekoppeld aan ', el('b', null, acct ? acct.user : '–')); sec.appendChild(p);
+    sec.appendChild(el('p', 'acctline', acct && acct.token ? 'Persoonlijke sleutel: ingesteld' : 'Persoonlijke sleutel: nog niet ingesteld'));
     const row = el('div', 'opts');
     const ch = el('button', 'roll ghost', 'Account wijzigen'); ch.type = 'button'; ch.addEventListener('click', () => { closeSettings(); openSetup(); });
     const rf = el('button', 'roll ghost', 'Collectie vernieuwen'); rf.type = 'button'; rf.addEventListener('click', () => { closeSettings(); loadCollection(true); });

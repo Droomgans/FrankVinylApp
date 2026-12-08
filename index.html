@@ -224,6 +224,7 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .spot .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sbtn{appearance:none;display:inline-flex;align-items:center;gap:7px;font:600 .9rem var(--f-body);border-radius:999px;padding:9px 14px;cursor:pointer;border:1px solid #1b1714;background:#1b1714;color:#efe9dd;text-decoration:none}
 .sbtn.ghost{background:transparent;color:#1b1714}
+.sbtn.apple{background:#fa2d48;border-color:#fa2d48;color:#fff}
 .sbtn:disabled{opacity:.55;cursor:default}
 .sbtn:focus-visible{outline:2px solid #a4570a;outline-offset:2px}
 .spot .msg{font-size:.8rem;color:#5d554c;margin:0}
@@ -367,7 +368,7 @@ img{max-width:100%}
       'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
       'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
       'Bekijk op Discogs ↗': 'View on Discogs ↗', 'Tik ergens om terug te gaan': 'Tap anywhere to go back',
-      'Zoek op Spotify ↗': 'Search on Spotify ↗', 'Zoek op Spotify': 'Find on Spotify', 'Zoeken…': 'Searching…',
+      'Zoek op Spotify ↗': 'Search on Spotify ↗', 'Zoek op Apple Music ↗': 'Search on Apple Music ↗', 'Zoek op Spotify': 'Find on Spotify', 'Zoeken…': 'Searching…',
       'Beluister op Spotify ↗': 'Listen on Spotify ↗', 'Bewaar in je bibliotheek': 'Save to your library', 'Staat in je bibliotheek': 'In your library',
       'Bewaard in je bibliotheek': 'Saved to your library', 'Bewaren…': 'Saving…',
       'Dit album staat niet op Spotify, of ik vind het niet terug.': "This album isn't on Spotify, or it can't be found.",
@@ -987,12 +988,17 @@ img{max-width:100%}
   });
 
   // ---------- Spotify ----------
+  const appleLink = r => {
+    const a = document.createElement('a'); a.className = 'sbtn apple'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = 'https://music.apple.com/search?term=' + encodeURIComponent(`${r.a} ${r.t}`); a.textContent = 'Zoek op Apple Music ↗';
+    return a;
+  };
   function spotBlock(r){
     const box = document.createElement('div'); box.className = 'spot';
     const row = document.createElement('div'); row.className = 'row';
     const a = document.createElement('a'); a.className = 'sbtn'; a.target = '_blank'; a.rel = 'noopener';
     a.href = 'https://open.spotify.com/search/' + encodeURIComponent(`${r.a} ${r.t}`); a.textContent = 'Zoek op Spotify ↗';
-    row.appendChild(a); box.appendChild(row);
+    row.append(a, appleLink(r)); box.appendChild(row);
     return box;
   }
 

@@ -209,6 +209,19 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .dcard .dpic{aspect-ratio:1;border-radius:4px;overflow:hidden;margin-bottom:4px}
 .dcard .dpic img{width:100%;height:100%;object-fit:cover;display:block}
 .dcard b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song{text-align:center;display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.song small{color:var(--dim);font-size:.85rem}
+.song b{font:800 1.5rem/1.15 var(--f-display);color:var(--ink);overflow-wrap:anywhere}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,46vh);margin:0 auto}
+.qcard{appearance:none;padding:0;border:3px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:1;background:#000;cursor:pointer;position:relative;display:block}
+.qcard img{width:100%;height:100%;object-fit:cover;display:block}
+.qcard .nm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;font:700 .85rem/1.2 var(--f-body);color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.qcard.ok{border-color:#2f9e4f}.qcard.bad{border-color:#b3261e}
+.qcard:disabled{cursor:default}.qcard:disabled:not(.ok):not(.bad){opacity:.4}
+.pz{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;width:min(100%,46vh);aspect-ratio:1;margin:0 auto;background:#000;border-radius:6px;overflow:hidden;transition:gap .3s}
+.pz button{appearance:none;border:0;padding:0;margin:0;background-color:#222;background-size:300% 300%;background-repeat:no-repeat;cursor:pointer;outline:0;box-shadow:none;transition:box-shadow .12s}
+.pz button.sel{box-shadow:inset 0 0 0 3px var(--amber)}
+.pz.whole{gap:0}.pz.whole button{cursor:default}
 .dcard span{font-size:.78rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcard .yr{font:800 1.5rem var(--f-display);font-style:normal;color:var(--amber);visibility:hidden}
 .dcard.shown .yr{visibility:visible}
@@ -393,7 +406,7 @@ img{max-width:100%}
       'Discogs aanvaardt je persoonlijke sleutel niet. Maak een nieuwe aan en plak die bij Account.': "Discogs doesn't accept your personal token. Create a new one and paste it under Account.",
       'Discogs vraagt nu een persoonlijke sleutel om je collectie op te halen. Zo los je het op:': 'Discogs now asks for a personal token to fetch your collection. Here is how to fix it:',
       'Geen internetverbinding. Controleer wifi of mobiele data en probeer opnieuw.': 'No internet connection. Check Wi-Fi or mobile data and try again.',
-      'Discogs krijgt even te veel aanvragen. Wacht een minuut en tik dan op Opnieuw.': 'Discogs is getting too many requests. Wait a minute, then tap Try again.', 'Weergave wisselen': 'Switch view'
+      'Discogs krijgt even te veel aanvragen. Wacht een minuut en tik dan op Opnieuw.': 'Discogs is getting too many requests. Wait a minute, then tap Try again.', 'Weergave wisselen': 'Switch view', 'Welk nummer hoort erbij': 'Which record has this song', 'Je ziet een nummer, tik op de juiste hoes.': 'You see a song, tap the right sleeve.', 'Op welke plaat staat': 'Which record has', 'Tracklists laden…': 'Loading tracklists…', 'Er zijn nog te weinig tracklists. Probeer straks opnieuw.': 'Not enough tracklists yet. Try again later.', 'Tracklists konden niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklists. Try again later.", 'Puzzelhoes': 'Sleeve puzzle', 'Leg de door elkaar geschudde hoes zo snel mogelijk terug.': 'Put the shuffled sleeve back together as fast as you can.', 'Tijd': 'Time', 'Zetten': 'Moves', 'Opgelost!': 'Solved!', 'Een hoes uit je collectie is in 9 stukjes geknipt en door elkaar geschud. Tik op twee stukjes om ze van plaats te wisselen. Krijg hem zo snel mogelijk terug heel.': 'A sleeve from your collection is cut into 9 pieces and shuffled. Tap two pieces to swap them. Get it back together as fast as you can.'
     };
     const P = [
       [/^(\d+) van (\d+) platen opgehaald…$/, '$1 of $2 records fetched…'],
@@ -404,6 +417,9 @@ img{max-width:100%}
       [/^Een hoes uit je collectie verschijnt wazig en wordt langzaam scherper\. Raad de artiest: hoe sneller, hoe meer punten\. (\d+) rondes\.$/, 'A sleeve from your collection appears blurred and slowly sharpens. Guess the artist: the faster, the more points. $1 rounds.'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
       [/^Gegevens en hoezen van Discogs \((.*)\)\.$/, 'Data and covers from Discogs ($1).'],
       [/^(\d+)'s: (\d+) platen$/, "$1s: $2 records"], [/^(\d+)–(\d+): (\d+) platen$/, '$1–$2: $3 records'], [/^(\d+): (\d+) platen$/, '$1: $2 records'],
+      [/^Je ziet de titel van een nummer uit je collectie\. Tik op de hoes van de plaat waar het op staat: hoe sneller, hoe meer punten\. (\d+) rondes\.$/, 'You see the title of a song from your collection. Tap the sleeve of the record it is on: the faster, the more points. $1 rounds.'],
+      [/^Tracklists laden… (\d+)\/(\d+)$/, 'Loading tracklists… $1/$2'], [/^Je record: (\d+:\d\d)$/, 'Your record: $1'], [/^Stukje (\d+)$/, 'Piece $1'], [/^Record: (\d+:\d\d)$/, 'Record: $1'],
+      [/^(\d+:\d\d) · (\d+) zetten$/, '$1 · $2 moves'], [/^Nieuw record! (\d+:\d\d) · (\d+) zetten$/, 'New record! $1 · $2 moves'], [/^Je record is (\d+:\d\d)$/, 'Your record is $1'],
       [/^(.*?) Kijk eerst in Spotify of het album er al staat\.$/, (m, a) => (D[a] || a) + ' Check Spotify first to see whether the album is already there.']
     ];
     const tr = v => {
@@ -1176,6 +1192,8 @@ img{max-width:100%}
       };
       card('Wazige hoes', 'Raad de artiest van een hoes die langzaam scherper wordt.', best() ? 'Record: ' + best() + ' punten' : '', () => { title = 'Wazige hoes'; intro(); });
       card('Ouder of nieuwer', 'Welke van de twee platen kwam eerst uit? Hoe lang hou je het vol?', best2() ? 'Record: ' + best2() + ' op rij' : '', () => { title = 'Ouder of nieuwer'; duel.start(); });
+      card('Welk nummer hoort erbij', 'Je ziet een nummer, tik op de juiste hoes.', best3() ? 'Record: ' + best3() + ' punten' : '', () => track.intro());
+      card('Puzzelhoes', 'Leg de door elkaar geschudde hoes zo snel mogelijk terug.', best4() ? 'Record: ' + fmtT(best4()) : '', () => puzzle.intro());
       box.hidden = false; box.scrollTop = 0;
     }
     const best2 = () => +store.get('dv-game-best2') || 0;
@@ -1287,6 +1305,184 @@ img{max-width:100%}
         box.hidden = false; box.scrollTop = 0;
       }
       return { start };
+    })();
+    // ---- shared helpers for games 3 and 4 ----
+    const best3 = () => +store.get('dv-game-best3') || 0;
+    const best4 = () => +store.get('dv-game-best4') || 0;
+    const fmtT = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const norm = s => String(s || '').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const songs = r => (r.tl || []).filter(t => (t.p || t.d) && t.t).map(t => t.t)
+      .filter(t => { const n = norm(t); return n && n !== norm(r.t) && !/^(untitled|intro|outro|interlude|hidden track)$/.test(n); });
+    const seeBtn = r => { const b = el('button', 'linkish', 'Toon in collectie'); b.addEventListener('click', () => { close(); showRecord(r); }); return b; };
+    // ---- third game: which record has this song? ----
+    const track = (() => {
+      const TIME = 15000, MIN = 12;
+      let round = 0, score = 0, used = new Set(), fetching = false;
+      const ready = () => ALL.filter(r => songs(r).length);
+      const canFetch = typeof loadDetails === 'function';
+      // standalone app: tracklists come in lazily, so fetch a few when the game needs them
+      async function fetchSome(n, onStep){
+        if (!canFetch) return;
+        if (fetching){ if (!onStep) return; while (fetching) await new Promise(ok => setTimeout(ok, 500)); }
+        fetching = true;
+        try {
+          for (const r of shuffle(ALL.filter(x => !x.tl)).slice(0, n)){
+            if (box.hidden) break;
+            urgent++;
+            try { await loadDetails(r); finish(r); }
+            catch(e){ if (e.status !== 404) break; }
+            finally { urgent--; }
+            if (onStep) onStep();
+          }
+        } finally { fetching = false; }
+      }
+      function intro(){
+        title = 'Welk nummer hoort erbij'; const inn = shell();
+        inn.appendChild(el('p', 'center', `Je ziet de titel van een nummer uit je collectie. Tik op de hoes van de plaat waar het op staat: hoe sneller, hoe meer punten. ${ROUNDS} rondes.`));
+        if (best3()) inn.appendChild(el('p', 'center', 'Je record: ' + best3() + ' punten'));
+        const row = el('div', 'row'); const go = el('button', 'roll', 'Start'); row.appendChild(go); inn.appendChild(row);
+        const note = el('p', 'center'); inn.appendChild(note);
+        box.hidden = false; box.scrollTop = 0;
+        const arm = () => { go.disabled = false; note.textContent = ''; go.addEventListener('click', start); go.focus(); };
+        const have = ready().length;
+        if (have >= MIN) return arm();
+        if (!canFetch){ if (have >= 4) return arm(); go.disabled = true; note.textContent = 'Er zijn nog te weinig tracklists. Probeer straks opnieuw.'; return; }
+        go.disabled = true; note.textContent = 'Tracklists laden…';
+        fetchSome(MIN - have + 4, () => { if (note.isConnected) note.textContent = `Tracklists laden… ${Math.min(ready().length, MIN)}/${MIN}`; }).then(() => {
+          if (!go.isConnected) return;
+          if (ready().length >= 4) arm(); else note.textContent = 'Tracklists konden niet geladen worden. Probeer straks opnieuw.';
+        });
+      }
+      function start(){ round = 0; score = 0; used = new Set(); next(); }
+      function next(){
+        const pool = ready(); if (pool.length < 4) return intro();
+        round++; done = false;
+        let src = pool.filter(r => !used.has(r.id)); if (!src.length) src = pool;
+        const r = src[Math.floor(Math.random() * src.length)]; used.add(r.id);
+        const song = shuffle(songs(r))[0], key = norm(song);
+        let others = ALL.filter(x => x.a !== r.a && x.id !== r.id && !(x.tl || []).some(t => norm(t.t) === key));
+        if (others.filter(x => x.img).length >= 3) others = others.filter(x => x.img);
+        others = shuffle(others);
+        const near = others.filter(x => x.g.some(g => r.g.includes(g)));
+        const wrong = [...new Set([...near.slice(0, 2), ...others])].slice(0, 3);
+        const opts = shuffle([r, ...wrong]);
+        const inn = shell();
+        const hud = el('div', 'hud'); const h1 = el('span'); h1.append('Ronde ', el('b', null, `${round}/${ROUNDS}`)); const h2 = el('span'); h2.append('Score ', el('b', null, String(score))); hud.append(h1, h2); inn.appendChild(hud);
+        const q = el('div', 'song'); q.append(el('small', null, 'Op welke plaat staat'), el('b', null, '“' + song + '”')); inn.appendChild(q);
+        const timer = el('div', 'timer'); const bar = el('i'); timer.appendChild(bar); inn.appendChild(timer);
+        const quad = el('div', 'quad'); inn.appendChild(quad);
+        const imgs = [];
+        const btns = opts.map(x => {
+          const b = el('button', 'qcard'); b.type = 'button'; b.setAttribute('aria-label', x.a + ' – ' + x.t);
+          if (x.img){ const im = new Image(); im.alt = ''; im.draggable = false; im.src = x.img; b.appendChild(im); imgs.push(im); }
+          else { b.style.background = x.tint || '#333'; b.appendChild(el('span', 'nm', x.t)); }
+          b.addEventListener('click', () => answer(x)); quad.appendChild(b); return b;
+        });
+        const rev = el('div', 'reveal'); inn.appendChild(rev);
+        box.hidden = false; box.scrollTop = 0;
+        let t0 = 0;
+        const begin = () => {
+          if (done || t0) return; t0 = performance.now();
+          const tickF = now => {
+            if (done) return;
+            const f = Math.min((now - t0) / TIME, 1);
+            bar.style.transform = `scaleX(${(1 - f).toFixed(3)})`;
+            if (f >= 1) answer(null); else raf = requestAnimationFrame(tickF);
+          };
+          raf = requestAnimationFrame(tickF);
+        };
+        // start the clock once the sleeves are visible (or after 2 s at most)
+        let left = imgs.filter(im => !im.complete).length;
+        if (!left) begin(); else { imgs.forEach(im => { if (!im.complete){ im.onload = im.onerror = () => { if (--left <= 0) begin(); }; } }); setTimeout(begin, 2000); }
+        if (canFetch && ready().length < ALL.length) fetchSome(2);
+        function answer(x){
+          if (done) return; done = true; cancelAnimationFrame(raf);
+          const f = t0 ? Math.min((performance.now() - t0) / TIME, 1) : 0;
+          const good = x === r; const pts = good ? Math.max(10, Math.round(100 * (1 - f))) : 0; score += pts;
+          btns.forEach((b, i) => { b.disabled = true; if (opts[i] === r) b.classList.add('ok'); else if (opts[i] === x) b.classList.add('bad'); });
+          h2.lastChild.textContent = String(score);
+          rev.append(el('p', 'pts', good ? '+' + pts : (x ? 'Mis!' : 'Te laat!')));
+          const tl = el('p'); tl.append(el('b', null, r.a), ' – ' + r.t); rev.appendChild(tl);
+          const yr = r.oy || r.y; if (yr) rev.appendChild(el('small', null, String(yr)));
+          try { if (good) sfx.drop(); else sfx.tick(); } catch(e){}
+          const row = el('div', 'row');
+          const nx = el('button', 'roll', round < ROUNDS ? 'Volgende' : 'Uitslag'); nx.addEventListener('click', () => round < ROUNDS ? next() : end()); row.appendChild(nx);
+          inn.append(row, seeBtn(r)); nx.focus();
+        }
+      }
+      function end(){
+        const inn = shell(); const rec = score > best3();
+        if (rec) store.set('dv-game-best3', String(score));
+        inn.appendChild(el('p', 'big', String(score)));
+        inn.appendChild(el('p', 'center', rec ? 'Nieuw record!' : 'punten · je record is ' + best3()));
+        const row = el('div', 'row'); const again = el('button', 'roll', 'Nog eens'); again.addEventListener('click', start);
+        const stop = el('button', 'roll ghost', 'Stoppen'); stop.addEventListener('click', menu); row.append(again, stop); inn.appendChild(row);
+        try { sfx.slide(); } catch(e){}
+      }
+      return { intro };
+    })();
+    // ---- fourth game: sleeve puzzle (3x3, tap two pieces to swap) ----
+    const puzzle = (() => {
+      let lastId = null;
+      function intro(){
+        title = 'Puzzelhoes'; const inn = shell();
+        inn.appendChild(el('p', 'center', 'Een hoes uit je collectie is in 9 stukjes geknipt en door elkaar geschud. Tik op twee stukjes om ze van plaats te wisselen. Krijg hem zo snel mogelijk terug heel.'));
+        if (best4()) inn.appendChild(el('p', 'center', 'Je record: ' + fmtT(best4())));
+        const row = el('div', 'row'); const go = el('button', 'roll', 'Start'); go.addEventListener('click', start); row.appendChild(go); inn.appendChild(row);
+        box.hidden = false; box.scrollTop = 0; go.focus();
+      }
+      function start(){
+        let pool = ALL.filter(x => x.img && x.id !== lastId); if (!pool.length) pool = ALL.filter(x => x.img); if (!pool.length) return close();
+        const r = pool[Math.floor(Math.random() * pool.length)]; lastId = r.id;
+        let order;
+        do { order = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]); } while (order.filter((p, i) => p === i).length > 1);
+        let sel = -1, moves = 0, t0 = 0; done = false;
+        const inn = shell();
+        const hud = el('div', 'hud'); const h1 = el('span'); h1.append('Tijd ', el('b', null, '0:00')); const h2 = el('span'); h2.append('Zetten ', el('b', null, '0')); hud.append(h1, h2); inn.appendChild(hud);
+        const grid = el('div', 'pz'); inn.appendChild(grid);
+        const url = `url(${JSON.stringify(r.img)})`;
+        const tiles = order.map((_, i) => {
+          const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Stukje ' + (i + 1));
+          b.style.backgroundImage = url; b.addEventListener('click', () => tap(i)); grid.appendChild(b); return b;
+        });
+        const paint = () => tiles.forEach((b, i) => { const p = order[i]; b.style.backgroundPosition = `${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%`; b.classList.toggle('sel', i === sel); });
+        paint();
+        const rev = el('div', 'reveal'); inn.appendChild(rev);
+        box.hidden = false; box.scrollTop = 0;
+        let shown = -1;
+        const tickF = now => {
+          if (done) return;
+          const s = Math.floor((now - t0) / 1000); if (s !== shown){ shown = s; h1.lastChild.textContent = fmtT(now - t0); }
+          raf = requestAnimationFrame(tickF);
+        };
+        const begin = () => { if (t0 || done) return; t0 = performance.now(); raf = requestAnimationFrame(tickF); };
+        const pre = new Image(); pre.onload = pre.onerror = begin; pre.src = r.img; if (pre.complete) begin(); setTimeout(begin, 3000);
+        function tap(i){
+          if (done) return;
+          if (!t0) begin();
+          if (sel < 0){ sel = i; paint(); return; }
+          if (sel === i){ sel = -1; paint(); return; }
+          [order[sel], order[i]] = [order[i], order[sel]]; sel = -1; moves++;
+          h2.lastChild.textContent = String(moves); paint();
+          try { sfx.tick(); } catch(e){}
+          if (order.every((p, k) => p === k)) solved();
+        }
+        function solved(){
+          done = true; cancelAnimationFrame(raf);
+          const ms = performance.now() - t0; h1.lastChild.textContent = fmtT(ms);
+          grid.classList.add('whole'); tiles.forEach(b => { b.disabled = true; });
+          const rec = !best4() || ms < best4(); if (rec) store.set('dv-game-best4', String(Math.round(ms)));
+          rev.appendChild(el('p', 'pts', 'Opgelost!'));
+          rev.appendChild(el('p', 'center', (rec ? 'Nieuw record! ' : '') + fmtT(ms) + ' · ' + moves + ' zetten'));
+          if (!rec) rev.appendChild(el('small', null, 'Je record is ' + fmtT(best4())));
+          const tl = el('p'); tl.append(el('b', null, r.a), ' – ' + r.t); rev.appendChild(tl);
+          try { sfx.drop(); } catch(e){}
+          const row = el('div', 'row'); const again = el('button', 'roll', 'Nog eens'); again.addEventListener('click', start);
+          const stop = el('button', 'roll ghost', 'Stoppen'); stop.addEventListener('click', menu); row.append(again, stop);
+          inn.append(row, seeBtn(r)); again.focus();
+        }
+      }
+      return { intro };
     })();
     return { open(){ if (ALL.length) menu(); }, close };
   })();

@@ -224,7 +224,7 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .spot .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sbtn{appearance:none;display:inline-flex;align-items:center;gap:7px;font:600 .9rem var(--f-body);border-radius:999px;padding:9px 14px;cursor:pointer;border:1px solid #1b1714;background:#1b1714;color:#efe9dd;text-decoration:none}
 .sbtn.ghost{background:transparent;color:#1b1714}
-.sbtn.apple{background:#fa2d48;border-color:#fa2d48;color:#fff}
+.sbtn.svc::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .sbtn:disabled{opacity:.55;cursor:default}
 .sbtn:focus-visible{outline:2px solid #a4570a;outline-offset:2px}
 .spot .msg{font-size:.8rem;color:#5d554c;margin:0}
@@ -368,7 +368,7 @@ img{max-width:100%}
       'Jaar': 'Year', 'Editie': 'Edition', 'Tracklist laden…': 'Loading tracklist…', 'Geen tracklist op Discogs': 'No tracklist on Discogs',
       'Tracklist kon niet geladen worden. Probeer straks opnieuw.': "Couldn't load the tracklist. Try again later.",
       'Bekijk op Discogs ↗': 'View on Discogs ↗', 'Tik ergens om terug te gaan': 'Tap anywhere to go back',
-      'Zoek op Spotify ↗': 'Search on Spotify ↗', 'Zoek op Apple Music ↗': 'Search on Apple Music ↗', 'Zoek op Spotify': 'Find on Spotify', 'Zoeken…': 'Searching…',
+      'Zoek op Spotify ↗': 'Search on Spotify ↗', 'Zoek op Apple Music ↗': 'Search on Apple Music ↗', 'Zoek op Qobuz ↗': 'Search on Qobuz ↗', 'Zoek op YouTube Music ↗': 'Search on YouTube Music ↗', 'Zoek op Tidal ↗': 'Search on Tidal ↗', 'Zoek op Deezer ↗': 'Search on Deezer ↗', 'Muziekdiensten': 'Music services', 'Kies welke knoppen op de achterkant van een hoes staan.': 'Choose which buttons appear on the back of a sleeve.', 'Zoek op Spotify': 'Find on Spotify', 'Zoeken…': 'Searching…',
       'Beluister op Spotify ↗': 'Listen on Spotify ↗', 'Bewaar in je bibliotheek': 'Save to your library', 'Staat in je bibliotheek': 'In your library',
       'Bewaard in je bibliotheek': 'Saved to your library', 'Bewaren…': 'Saving…',
       'Dit album staat niet op Spotify, of ik vind het niet terug.': "This album isn't on Spotify, or it can't be found.",
@@ -988,17 +988,27 @@ img{max-width:100%}
   });
 
   // ---------- Spotify ----------
-  const appleLink = r => {
-    const a = document.createElement('a'); a.className = 'sbtn apple'; a.target = '_blank'; a.rel = 'noopener';
-    a.href = 'https://music.apple.com/search?term=' + encodeURIComponent(`${r.a} ${r.t}`); a.textContent = 'Zoek op Apple Music ↗';
-    return a;
+  const MUSIC = [
+    ['spotify', 'Spotify', '#1db954', q => 'https://open.spotify.com/search/' + q],
+    ['apple', 'Apple Music', '#fa2d48', q => 'https://music.apple.com/search?term=' + q],
+    ['qobuz', 'Qobuz', '#4aa8e0', q => 'https://www.qobuz.com/be-nl/search?q=' + q],
+    ['ytmusic', 'YouTube Music', '#ff0033', q => 'https://music.youtube.com/search?q=' + q],
+    ['tidal', 'Tidal', '#d9d9d9', q => 'https://listen.tidal.com/search?q=' + q],
+    ['deezer', 'Deezer', '#a238ff', q => 'https://www.deezer.com/search/' + q]
+  ];
+  const musicOn = () => { const v = store.get('dv-music'); return v == null ? ['spotify', 'apple'] : v.split(',').filter(Boolean); };
+  const musicRow = (r, skipSpotify) => {
+    const row = document.createElement('div'); row.className = 'row'; const on = musicOn(), q = encodeURIComponent(`${r.a} ${r.t}`);
+    MUSIC.forEach(([id, name, col, url]) => {
+      if (!on.includes(id) || (skipSpotify && id === 'spotify')) return;
+      const a = document.createElement('a'); a.className = 'sbtn svc'; a.target = '_blank'; a.rel = 'noopener'; a.style.setProperty('--c', col);
+      a.href = url(q); a.textContent = 'Zoek op ' + name + ' ↗'; row.appendChild(a);
+    });
+    return row;
   };
   function spotBlock(r){
-    const box = document.createElement('div'); box.className = 'spot';
-    const row = document.createElement('div'); row.className = 'row';
-    const a = document.createElement('a'); a.className = 'sbtn'; a.target = '_blank'; a.rel = 'noopener';
-    a.href = 'https://open.spotify.com/search/' + encodeURIComponent(`${r.a} ${r.t}`); a.textContent = 'Zoek op Spotify ↗';
-    row.append(a, appleLink(r)); box.appendChild(row);
+    const row = musicRow(r, false); if (!row.children.length) return document.createTextNode('');
+    const box = document.createElement('div'); box.className = 'spot'; box.appendChild(row);
     return box;
   }
 
@@ -1117,6 +1127,14 @@ img{max-width:100%}
     group('Sortering', [['artist-orig', 'Artiest, dan oorspronkelijk jaar'], ['artist-press', 'Artiest, dan persjaar'], ['title', 'Titel A–Z'], ['year-old', 'Oudste eerst'], ['year-new', 'Nieuwste eerst'], ['added', 'Laatst toegevoegd']],
       () => SORT, v => { if (v === SORT) return; SORT = v; store.set('dv-sort', v); resortKeep(); }, 'Wordt onthouden op dit toestel.');
     group('Geluid', [[true, 'Aan'], [false, 'Uit']], () => sfx.on, v => sfx.setOn(v));
+    { const sec = el('div', 'sec'); sec.appendChild(el('h3', null, 'Muziekdiensten')); sec.appendChild(el('p', 'note', 'Kies welke knoppen op de achterkant van een hoes staan.'));
+      const row = el('div', 'opts'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Muziekdiensten');
+      MUSIC.forEach(([id, name]) => {
+        const b = el('button', 'chip', name); b.type = 'button'; b.setAttribute('aria-pressed', String(musicOn().includes(id)));
+        b.addEventListener('click', () => { const on = new Set(musicOn()); if (on.has(id)) on.delete(id); else on.add(id); store.set('dv-music', MUSIC.map(m => m[0]).filter(x => on.has(x)).join(',')); b.setAttribute('aria-pressed', String(on.has(id))); });
+        row.appendChild(b);
+      });
+      sec.appendChild(row); inn.appendChild(sec); }
     group('Taal / Language', [['nl', 'Nederlands'], ['en', 'English']], () => LANG, v => { if (v !== LANG){ store.set('dv-lang', v); location.reload(); } });
     if (typeof acctSection === 'function') acctSection(inn, el);
     box.hidden = false; box.scrollTop = 0;

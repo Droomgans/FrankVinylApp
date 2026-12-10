@@ -158,6 +158,19 @@ footer{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .tile b{font-family:var(--f-display);font-weight:800;font-size:2.1rem;line-height:1;font-variant-numeric:tabular-nums}
 .tile span{font-size:.78rem;color:var(--dim)}
 .sec{display:flex;flex-direction:column;gap:10px}
+.split{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;background:var(--line)}
+.split i{display:block;min-width:4px;flex-basis:0}
+.split .fv,.lg .fv{background:var(--amber)}
+.split .fc,.lg .fc{background:linear-gradient(90deg,#bfc5ce,#eef1f5)}
+.split .fo,.lg .fo{background:var(--tint)}
+.legend{display:grid;gap:10px}
+.lg{appearance:none;background:var(--floor);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lg b{font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.lg span{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--dim)}
+.lg span i{width:10px;height:10px;border-radius:50%;flex:none}
+.lg small{font:500 .7rem var(--f-mono);color:var(--dim)}
+.lg:disabled{cursor:default;opacity:.55}
+.lg:not(:disabled):hover,.lg:focus-visible{border-color:var(--amber)}
 .sec h3{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0}
 .sec .note{font-size:.72rem;color:var(--dim);margin:0}
 .cols{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line)}
@@ -391,7 +404,7 @@ img{max-width:100%}
       'Je collectie': 'Your collection', 'platen': 'records', 'artiesten': 'artists', 'in gekleurd vinyl': 'on coloured vinyl',
       'Per decennium': 'By decade', 'Volgens het jaar van de originele uitgave. Tik op een staaf om te filteren.': 'By original release year. Tap a bar to filter.',
       'Top 10 artiesten': 'Top 10 artists', 'Tik op een naam om alleen die platen te zien.': 'Tap a name to see only those records.',
-      'Formaten': 'Formats', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
+      'Formaten': 'Formats', "Vinyl en cd's": 'Vinyl and CDs', "Cd's": 'CDs', 'Overig': 'Other', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
       'Top 10 stijlen': 'Top 10 styles', 'Toegevoegd aan Discogs per jaar': 'Added to Discogs per year', 'Je gekleurd vinyl': 'Your coloured vinyl',
       'Tik op een plaat om ernaartoe te gaan.': 'Tap a record to jump to it.', 'Alle genres': 'All genres', 'Alle formaten': 'All formats',
       'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers',
@@ -413,7 +426,7 @@ img{max-width:100%}
       [/^Vernieuwen… (\d+) van (\d+) platen$/, 'Refreshing… $1 of $2 records'], [/^Niets veranderd: (\d+) platen\.$/, 'No changes: $1 records.'],
       [/^Bijgewerkt: (.*)\.$/, (m, x) => 'Updated: ' + x.replace(' platen', ' records').replace(' nieuw', ' new').replace(' weg', ' removed') + '.'],
       [/^(\d{4}) \(deze persing (\d{4})\)$/, '$1 (this pressing $2)'], [/^(\d{4}) · persing (\d{4})$/, '$1 · pressing $2'],
-      [/^oudste: (.*)$/, 'oldest: $1'], [/^Je record: (\d+) punten$/, 'Your record: $1 points'], [/^Record: (\d+) punten$/, 'Record: $1 points'], [/^Record: (\d+) op rij$/, 'Record: $1 in a row'], [/^Nieuw record: (\d+) op rij!$/, 'New record: $1 in a row!'], [/^(\d+) op rij · record (\d+)$/, '$1 in a row · record $2'], [/^punten · je record is (\d+)$/, 'points · your record is $1'],
+      [/^oudste: (.*)$/, 'oldest: $1'], [/^Overig: (.*)$/, 'Other: $1'], [/^Je record: (\d+) punten$/, 'Your record: $1 points'], [/^Record: (\d+) punten$/, 'Record: $1 points'], [/^Record: (\d+) op rij$/, 'Record: $1 in a row'], [/^Nieuw record: (\d+) op rij!$/, 'New record: $1 in a row!'], [/^(\d+) op rij · record (\d+)$/, '$1 in a row · record $2'], [/^punten · je record is (\d+)$/, 'points · your record is $1'],
       [/^Een hoes uit je collectie verschijnt wazig en wordt langzaam scherper\. Raad de artiest: hoe sneller, hoe meer punten\. (\d+) rondes\.$/, 'A sleeve from your collection appears blurred and slowly sharpens. Guess the artist: the faster, the more points. $1 rounds.'], [/^Op Spotify: (.*)$/, 'On Spotify: $1'],
       [/^Gegevens en hoezen van Discogs \((.*)\)\.$/, 'Data and covers from Discogs ($1).'],
       [/^(\d+)'s: (\d+) platen$/, "$1s: $2 records"], [/^(\d+)–(\d+): (\d+) platen$/, '$1–$2: $3 records'], [/^(\d+): (\d+) platen$/, '$1: $2 records'],
@@ -1050,6 +1063,30 @@ img{max-width:100%}
       .forEach(([n, l]) => { const t = el('div', 'tile'); t.append(el('b', null, String(n)), el('span', null, l)); tiles.appendChild(t); });
     inn.appendChild(tiles);
 
+    // vinyl vs cd vs other formats
+    const grp = f => f === 'Vinyl' ? 'v' : /^cdr?$/i.test(f) ? 'c' : 'o';
+    const gc = { v: 0, c: 0, o: 0 }; ALL.forEach(r => { gc[grp(fmtOf(r))]++; });
+    const others = Object.entries(fcount).filter(([f]) => grp(f) === 'o').sort((a, b) => b[1] - a[1]);
+    {
+      const sec = el('div', 'sec'); sec.append(el('h3', null, "Vinyl en cd's"));
+      const groups = [['v', 'Vinyl', 'fv', 'Vinyl'], ['c', "Cd's", 'fc', fcount.CD ? 'CD' : 'CDr']];
+      if (gc.o) groups.push(['o', 'Overig', 'fo', others[0][0]]);
+      const split = el('div', 'split'); split.setAttribute('aria-hidden', 'true');
+      groups.forEach(([k, , c]) => { if (gc[k]){ const s = el('i', c); s.style.flexGrow = gc[k]; split.appendChild(s); } });
+      const leg = el('div', 'legend'); leg.style.gridTemplateColumns = `repeat(${groups.length},minmax(0,1fr))`;
+      groups.forEach(([k, name, c, f]) => {
+        const n = gc[k], b = el('button', 'lg'); b.type = 'button'; b.setAttribute('aria-label', `${name}: ${n}`);
+        const lab = el('span'); lab.append(el('i', c), document.createTextNode(name));
+        b.append(el('b', null, String(n)), lab, el('small', null, Math.round(n / ALL.length * 100) + '%'));
+        if (n) b.addEventListener('click', go(() => { reset(); state.format = f; store.set('dv-fmt', f); })); else b.disabled = true;
+        leg.appendChild(b);
+      });
+      sec.append(split, leg);
+      if (others.length) sec.appendChild(el('p', 'note', 'Overig: ' + others.map(([f, n]) => `${f} ${n}`).join(', ')));
+      if (gc.c || gc.o) sec.appendChild(el('p', 'note', 'Tik om alleen dat formaat te zien.'));
+      inn.appendChild(sec);
+    }
+
     // per decade (original release year)
     const dec = {}; yrs.forEach(y => { const k = Math.floor(y / 10) * 10; dec[k] = (dec[k] || 0) + 1; });
     const dk = Object.keys(dec).map(Number).sort((a, b) => a - b);
@@ -1076,7 +1113,7 @@ img{max-width:100%}
     };
     hbars('Top 10 artiesten', 'Tik op een naam om alleen die platen te zien.', Object.entries(artists).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10), n => { state.q = n; $('q').value = n; });
     const g = {}; ALL.forEach(r => r.g.forEach(x => g[x] = (g[x] || 0) + 1));
-    if (multi) hbars('Formaten', 'Tik om alleen dat formaat te zien.', Object.entries(fcount).sort((a, b) => b[1] - a[1]), n => { state.format = n; store.set('dv-fmt', n); });
+    if (Object.keys(fcount).some(f => f !== 'Vinyl' && f !== 'CD')) hbars('Formaten', 'Tik om alleen dat formaat te zien.', Object.entries(fcount).sort((a, b) => b[1] - a[1]), n => { state.format = n; store.set('dv-fmt', n); });
     hbars('Genres', 'Een plaat kan meerdere genres hebben.', Object.entries(g).sort((a, b) => b[1] - a[1]), n => { state.genre = n; });
     const st = {}; ALL.forEach(r => (r.st || []).forEach(x => st[x] = (st[x] || 0) + 1));
     hbars('Top 10 stijlen', null, Object.entries(st).sort((a, b) => b[1] - a[1]).slice(0, 10), n => { state.q = n; $('q').value = n; });

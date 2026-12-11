@@ -114,7 +114,19 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .front .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font-family:var(--f-display);font-weight:800;font-size:1.3rem;line-height:1;text-transform:uppercase;background:linear-gradient(135deg,var(--line),var(--floor))}
 .shade{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
 .back{transform:rotateY(180deg);background:#efe9dd;color:#1b1714;display:flex;flex-direction:column;padding:14px 14px 10px;gap:6px;box-shadow:0 24px 50px -18px #000}
-.card h2{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
+.card{position:relative}
+.card .clamp{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid #cfc6b6;background:#f7f2e8;color:#a4570a;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px -2px rgba(232,163,61,.7);animation:clampGlow 2.4s ease-in-out infinite alternate}
+.card .clamp.on{background:#a4570a;color:#fff;animation:none}
+@keyframes clampGlow{from{box-shadow:0 0 6px -2px rgba(232,163,61,.5)}to{box-shadow:0 0 18px 0 rgba(232,163,61,.9)}}
+.card .cfact{background:#fbf3df;border-left:3px solid #e8a33d;border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.card .cfact p{margin:0;font-size:.95rem;line-height:1.45}
+.card .cfact .ck{font-family:var(--f-mono);font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a4570a}
+@media (prefers-reduced-motion:reduce){.card .clamp{animation:none}}
+.kofi{display:block;text-align:center;margin-top:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--amber);color:var(--amber);font-weight:600;font-size:.95rem;text-decoration:none;line-height:1.4}
+.dattr{margin-top:8px;padding-top:16px;border-top:1px solid var(--line);text-align:center;display:flex;flex-direction:column;gap:6px}
+.dattr a{color:var(--amber);font-weight:600;font-size:.9rem}
+.dattr p{margin:0;font-size:.75rem;line-height:1.45;color:var(--dim)}
+.card h2{padding-right:44px;font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
 .card .by{font-size:1.05rem;font-weight:600;margin:0}
 .card .meta{font-family:var(--f-mono);font-size:.78rem;line-height:1.45;color:#5d554c;margin:0}
 .card .meta b{color:#1b1714;font-weight:500}
@@ -124,6 +136,22 @@ header{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16
 .card li .d{font-family:var(--f-mono);font-size:.8rem;color:#8a8075;font-variant-numeric:tabular-nums}
 .card li.h{display:block;font-weight:600;padding-top:12px;border-bottom:0;text-transform:uppercase;font-size:.78rem;letter-spacing:.06em;color:#5d554c}
 .card a{font-size:.95rem;margin-top:8px;font-weight:600;color:#a4570a;text-decoration:none;align-self:flex-start}
+.factwrap{position:absolute;inset:0;z-index:55;display:flex;align-items:flex-start;justify-content:center;padding:calc(64px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 16px max(14px,env(safe-area-inset-left,0px));background:rgba(8,6,10,.6);animation:statsIn .25s ease-out}
+.fcard{position:relative;width:100%;max-width:460px;background:var(--floor);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 60px -12px color-mix(in srgb,var(--tint) 70%,transparent),0 24px 50px -20px #000;animation:cardIn .35s cubic-bezier(.2,.8,.2,1)}
+.fcard .fk{font:600 .72rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amber);padding-right:40px}
+.fcard .fh{display:flex;gap:12px;align-items:center}
+.fcard .fpic{flex:none;width:56px;height:56px;border-radius:4px;overflow:hidden;box-shadow:0 6px 16px -6px #000}
+.fcard .fpic img{width:100%;height:100%;object-fit:cover;display:block}
+.fcard .ftt{display:flex;flex-direction:column;min-width:0}
+.fcard .ftt b{font-size:1rem}
+.fcard .ftt span{color:var(--dim);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard .fx{margin:0;font-size:1.02rem;line-height:1.55;color:var(--ink)}
+.fcard .fsrc{color:var(--amber);font-size:.85rem}
+.fcard .frow{display:flex;gap:8px;flex-wrap:wrap}
+.fcard .fclose{position:absolute;top:10px;right:10px;width:34px;height:34px}
+#factBtn.busy svg{animation:fpulse .8s ease-in-out infinite alternate}
+@keyframes fpulse{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.factwrap,.fcard{animation:none}}
 .sheet{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;background:rgba(8,6,10,.78);perspective:1200px}
 .card{background:#efe9dd;color:#1b1714;width:100%;max-width:540px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:4px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 0 80px -10px color-mix(in srgb,var(--tint) 60%,transparent),0 30px 60px -20px #000;animation:cardIn .4s cubic-bezier(.2,.8,.2,1)}
 .sheet.closing .card{animation:cardOut .2s ease-in forwards}
@@ -302,6 +330,9 @@ img{max-width:100%}
       <button class="iconbtn" id="setBtn" aria-label="Instellingen">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
+      <button class="iconbtn" id="factBtn" aria-label="Weetje" title="Weetje">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+      </button>
       <button class="iconbtn" id="toggle" aria-expanded="false" aria-controls="panel" aria-label="Zoeken en filteren">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <span class="dot" id="fdot" hidden></span>
@@ -330,6 +361,7 @@ img{max-width:100%}
   <div class="stats setup" id="setup" hidden role="dialog" aria-label="Account"></div>
   <div class="stats" id="settings" hidden role="dialog" aria-label="Instellingen"></div>
   <div class="stats game" id="game" hidden role="dialog" aria-label="Wazige hoes"></div>
+  <div class="factwrap" id="fact" hidden></div>
   <div class="sheet" id="sheet" hidden><div class="card" id="card" role="dialog" aria-label="Tracklist"></div></div>
 </div>
 
@@ -407,7 +439,7 @@ img{max-width:100%}
       'Formaten': 'Formats', "Vinyl en cd's": 'Vinyl and CDs', "Cd's": 'CDs', 'Overig': 'Other', 'Tik om alleen dat formaat te zien.': 'Tap to see only that format.', 'Een plaat kan meerdere genres hebben.': 'A record can have several genres.',
       'Top 10 stijlen': 'Top 10 styles', 'Toegevoegd aan Discogs per jaar': 'Added to Discogs per year', 'Je gekleurd vinyl': 'Your coloured vinyl',
       'Tik op een plaat om ernaartoe te gaan.': 'Tap a record to jump to it.', 'Alle genres': 'All genres', 'Alle formaten': 'All formats',
-      'Gekleurd vinyl': 'Coloured vinyl', 'Cijfers': 'Numbers',
+      'Gekleurd vinyl': 'Coloured vinyl', 'Vind je de app handig? Trakteer me op een koffie ☕': 'Enjoying the app? Buy me a coffee ☕', 'Deze app is niet verbonden met Discogs en wordt niet door Discogs gesteund of goedgekeurd. Discogs® is een handelsmerk van Zink Media, LLC.': 'This app is not affiliated with, sponsored or endorsed by Discogs. Discogs® is a trademark of Zink Media, LLC.', 'Weetje': 'Fun fact', 'Wist je dat…': 'Did you know…', 'Nog een weetje': 'Another fact', 'Toon plaat': 'Show record', 'Uit je collectie': 'From your collection', 'Van Wikipedia': 'From Wikipedia', 'Lees verder op Wikipedia ↗': 'Read more on Wikipedia ↗', 'Cijfers': 'Numbers',
       'Persoonlijke sleutel (token van Discogs)': 'Personal token (from Discogs)', 'Hoe maak ik een sleutel?': 'How do I create a token?',
       'Tik op de knop hieronder. Log in op Discogs als dat gevraagd wordt.': 'Tap the button below. Log in to Discogs if asked.',
       'Je komt bij Settings › Developers. Tik daar op "Generate new token".': 'You land on Settings › Developers. Tap "Generate new token" there.',
@@ -775,7 +807,17 @@ img{max-width:100%}
     }
     const a = document.createElement('a'); a.href = r.u.startsWith('https://') ? r.u : 'https://www.discogs.com/release/' + r.id; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Bekijk op Discogs ↗';
     const c = document.createElement('p'); c.className = 'close'; c.textContent = 'Tik ergens om terug te gaan';
-    b.append(h, by, meta, ol, spotBlock(r), a, c);
+    const fx = fact.forRecord(r), extra = [];
+    if (fx.length){
+      const lb = document.createElement('button'); lb.type = 'button'; lb.className = 'clamp'; lb.setAttribute('aria-label', 'Weetje'); lb.setAttribute('aria-expanded', 'false');
+      lb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>';
+      const bx = document.createElement('div'); bx.className = 'cfact'; bx.hidden = true;
+      const k = document.createElement('p'); k.className = 'ck'; k.textContent = 'Wist je dat…'; bx.appendChild(k);
+      fx.forEach(x => { const p = document.createElement('p'); p.textContent = x; bx.appendChild(p); });
+      lb.addEventListener('click', () => { bx.hidden = !bx.hidden; lb.setAttribute('aria-expanded', String(!bx.hidden)); lb.classList.toggle('on', !bx.hidden); });
+      b.appendChild(lb); extra.push(bx);
+    }
+    b.append(h, by, meta, ...extra, ol, spotBlock(r), a, c);
   }
 
   // ---------- layout ----------
@@ -1190,6 +1232,9 @@ img{max-width:100%}
       sec.appendChild(row); inn.appendChild(sec); }
     group('Taal / Language', [['nl', 'Nederlands'], ['en', 'English']], () => LANG, v => { if (v !== LANG){ store.set('dv-lang', v); location.reload(); } });
     if (typeof acctSection === 'function') acctSection(inn, el);
+    { const k = el('a', 'kofi', 'Vind je de app handig? Trakteer me op een koffie ☕'); k.href = 'https://ko-fi.com/droomgans'; k.target = '_blank'; k.rel = 'noopener'; inn.appendChild(k); }
+    { const ft = el('div', 'dattr'); const a = el('a', null, 'Data provided by Discogs.'); a.href = 'https://www.discogs.com/'; a.target = '_blank'; a.rel = 'noopener';
+      ft.append(a, el('p', null, 'Deze app is niet verbonden met Discogs en wordt niet door Discogs gesteund of goedgekeurd. Discogs® is een handelsmerk van Zink Media, LLC.')); inn.appendChild(ft); }
     box.hidden = false; box.scrollTop = 0;
   }
   function closeSettings(){ $('settings').hidden = true; }
@@ -1523,6 +1568,304 @@ img{max-width:100%}
     })();
     return { open(){ if (ALL.length) menu(); }, close };
   })();
+  // ---------- weetjes (fun facts) ----------
+  const fact = (() => {
+    const LIVE = true; // standalone: true = Wikipedia als terugval
+    // [artist(en, | gescheiden), albumtitel of '' voor de artiest in het algemeen, weetje]
+    const FACTS = [
+      ['AC/DC', '', 'De naam AC/DC stond op de achterkant van de naaimachine van Margaret Young, de zus van Angus en Malcolm. Zij bedacht ook het schooluniform van Angus.'],
+      ['AC/DC', 'Highway To Hell', 'Highway To Hell was de laatste plaat met zanger Bon Scott. Hij overleed in februari 1980, en Back In Black werd een jaar later zijn eerbetoon.'],
+      ['AC/DC', 'For Those About To Rock', 'De titel komt van een boek over Romeinse gladiatoren: "For Those About to Die, We Salute You".'],
+      ['Alice In Chains', '', 'De naam komt van de vorige band van zanger Layne Staley, een glamrockgroepje dat Alice N\' Chainz heette.'],
+      ['Amyl and The Sniffers', '', 'De bandnaam verwijst naar amylnitriet, beter bekend als "poppers".'],
+      ['Arctic Monkeys', 'Whatever People Say I Am', 'Bij verschijning was dit het snelst verkochte debuutalbum ooit in Groot-Brittannië: ruim 360.000 stuks in de eerste week.'],
+      ['Arctic Monkeys', 'Whatever People Say I Am', 'De titel is een zin uit de film Saturday Night and Sunday Morning (1960), gezegd door hoofdpersoon Arthur Seaton.'],
+      ['Arctic Monkeys', '', 'Drummer Matt Helders droeg in 2013 op Glastonbury een T-shirt van het toen nog onbekende Royal Blood. Dat gaf die band een flinke duw.'],
+      ['Beastie Boys', '', 'De Beastie Boys begonnen in 1981 als hardcore-punkband in New York, pas later gingen ze rappen.'],
+      ['Beastie Boys', 'Licensed To Ill', 'Licensed To Ill was het allereerste rapalbum dat op nummer 1 kwam in de Amerikaanse albumlijst.'],
+      ['Beastie Boys', 'Paul\'s Boutique', 'Paul\'s Boutique is gemaakt uit samples van meer dan honderd andere nummers. Bij verschijning flopte de plaat, nu geldt ze als een klassieker.'],
+      ['Beck', '', 'Beck vond zijn eigen rap op "Loser" zo slecht dat hij erachter zong: "I\'m a loser baby, so why don\'t you kill me". Dat werd zijn doorbraak.'],
+      ['Big Black', '', 'De drummer van Big Black was een drumcomputer, een Roland. Die stond gewoon als bandlid op de hoes, als "Roland".'],
+      ['Big Black', 'Songs About Fucking', 'Toen Songs About Fucking uitkwam, was Big Black al uit elkaar. Steve Albini nam later Surfer Rosa van de Pixies en In Utero van Nirvana op.'],
+      ['Black Sabbath', 'Paranoid', 'Het nummer "Paranoid" werd op het laatste moment in een twintigtal minuten geschreven, als opvulling omdat de plaat te kort was.'],
+      ['Black Sabbath', 'Paranoid', 'De plaat zou eerst War Pigs heten. De platenfirma koos voor Paranoid, uit vrees voor ophef over de oorlog in Vietnam.'],
+      ['Black Sabbath', 'Master Of Reality', 'Tony Iommi verloor twee vingertoppen in een metaalfabriek. Hij stemde zijn gitaar lager zodat de snaren minder pijn deden, en zo klonk Sabbath zo zwaar.'],
+      ['Blondie', '', 'De naam komt van de vrachtwagenchauffeurs die Debbie Harry op straat nariepen: "Hey, Blondie!"'],
+      ['Bow Wow Wow', '', 'Zangeres Annabella Lwin was dertien toen manager Malcolm McLaren haar ontdekte terwijl ze meezong met de radio in een stomerij.'],
+      ['Bruce Springsteen', 'Nebraska', 'Nebraska is een demo: Springsteen nam het alleen op, thuis op een viersporen-cassetterecorder. De versies met de E Street Band vond hij minder goed.'],
+      ['Butthole Surfers', '', 'In het begin speelde de band elk optreden onder een andere naam. De omroeper kondigde ze een keer aan met de titel van een van hun nummers, en die naam bleef plakken.'],
+      ['Butthole Surfers', 'Hairway To Steven', 'Op Hairway To Steven hebben de nummers geen titels, alleen tekeningetjes. De albumtitel is een knipoog naar "Stairway to Heaven".'],
+      ['Cake', 'Fashion Nugget', 'Op Fashion Nugget staat een cover van "I Will Survive" van Gloria Gaynor, met de typische Cake-trompet.'],
+      ['Chris Isaak', '', 'Chris Isaak bokste in zijn jonge jaren als amateur. Zijn neus is daarbij gebroken.'],
+      ['Cop Shoot Cop', '', 'Cop Shoot Cop had twee bassisten en geen gitarist.'],
+      ['David Bowie', 'Aladdin Sane', 'Aladdin Sane is een woordspeling: "A Lad Insane", een gekke jongen. De bliksemschicht op het gezicht werd een van de beroemdste hoezen ooit.'],
+      ['David Bowie', 'Ziggy Stardust', 'Bowie zei dat de naam Ziggy van een kleermakerszaak kwam die hij vanuit de trein zag: Ziggy\'s.'],
+      ['Dead Cross', '', 'Dead Cross is een supergroep met zanger Mike Patton (Faith No More, Mr. Bungle) en drummer Dave Lombardo (Slayer).'],
+      ['Dead Kennedys', '', 'Zanger Jello Biafra stelde zich in 1979 kandidaat als burgemeester van San Francisco. Hij werd vierde op tien kandidaten.'],
+      ['Dead Kennedys', 'Frankenchrist', 'Bij Frankenchrist zat een poster van H.R. Giger (de maker van Alien). Die leverde de band een rechtszaak wegens obsceniteit op, die eindigde zonder veroordeling.'],
+      ['Deftones', '', 'De naam combineert "def" uit de hiphopslang met "-tones", zoals bij doo-wopgroepen uit de jaren vijftig.'],
+      ['Dick Dale', '', 'Dick Dale speelde zo hard dat hij de ene versterker na de andere opblies. Leo Fender ontwikkelde mede voor hem krachtigere versterkers.'],
+      ['Dick Dale', '', 'Dick Dale was linkshandig en speelde een rechtshandige gitaar ondersteboven, zonder de snaren om te draaien. Zijn "Misirlou" opent de film Pulp Fiction.'],
+      ['Echo & The Bunnymen', '', 'Volgens het bekendste verhaal was "Echo" de drumcomputer waarmee de band begon, voor er een echte drummer was.'],
+      ['Eddie Vedder', '', 'Vedder kreeg de job bij Pearl Jam via een demotape. Hij zong er thuis teksten op die hij na het surfen had bedacht en stuurde ze terug.'],
+      ['Eddie Vedder', 'Into The Wild', 'Het nummer "Guaranteed" van de Into The Wild-soundtrack won in 2008 een Golden Globe.'],
+      ['Edie Brickell', '', 'Edie Brickell trouwde in 1992 met Paul Simon. Ze leerden elkaar kennen toen ze in Saturday Night Live optrad en hij in de zaal zat.'],
+      ['Eels', '', 'Zanger E (Mark Oliver Everett) is de zoon van natuurkundige Hugh Everett III, die de "veel-werelden-theorie" uit de kwantumfysica bedacht.'],
+      ['Einstürzende Neubauten', '', 'De naam betekent "instortende nieuwbouw". Ze maakten muziek met boormachines, winkelkarren en stukken metaal, en boorden in 1984 in Londen zelfs in het podium.'],
+      ['Elvis Costello', '', 'Elvis Costello heet eigenlijk Declan MacManus. Tijdens My Aim Is True werkte hij nog overdag als computeroperator bij cosmeticafirma Elizabeth Arden.'],
+      ['Evil Superstars', '', 'Zanger Mauro Pawlowski werd later ook zanger en gitarist bij dEUS.'],
+      ['Fad Gadget', '', 'Fad Gadget (Frank Tovey) was de eerste artiest die Mute Records tekende, nog voor Depeche Mode.'],
+      ['Faith No More', 'The Real Thing', 'Mike Patton was pas 20 en zat nog in Mr. Bungle toen hij bij Faith No More kwam.'],
+      ['Faith No More', 'Sol Invictus', 'Sol Invictus was de eerste Faith No More-plaat in 18 jaar.'],
+      ['Fantômas', 'The Director\'s Cut', 'The Director\'s Cut bestaat volledig uit filmmuziek, zoals The Godfather, Twin Peaks en Rosemary\'s Baby, in de versie van Mike Patton.'],
+      ['Fantômas', '', 'De band is genoemd naar Fantômas, de gemaskerde superschurk uit Franse misdaadromans van 1911.'],
+      ['Fontaines D.C.', '', 'De naam komt van Johnny Fontane uit The Godfather. "D.C." (Dublin City) kwam erbij omdat er in Amerika al een band The Fontaines bestond.'],
+      ['Foo Fighters', 'Foo Fighters', 'Dave Grohl speelde op het eerste Foo Fighters-album bijna alles zelf. Alleen op "X-Static" speelt er iemand anders gitaar: Greg Dulli.'],
+      ['Foo Fighters', '', '"Foo fighters" was de bijnaam die piloten in de Tweede Wereldoorlog gaven aan vreemde lichtjes in de lucht, een soort ufo\'s.'],
+      ['Frank Zappa', 'Sheik Yerbouti', 'Sheik Yerbouti is een woordspeling op "Shake Your Booty".'],
+      ['Frank Zappa', 'Hot Rats', 'Op Hot Rats zingt Captain Beefheart op "Willie the Pimp", het enige nummer met zang op de plaat.'],
+      ['Frank Zappa', '', 'Zappa noemde zijn kinderen Moon Unit, Dweezil, Ahmet en Diva.'],
+      ['Front 242', '', 'Front 242 maakte de term "Electronic Body Music" (EBM) bekend. Zanger Richard 23 deed ook mee bij Revolting Cocks.'],
+      ['Gorillaz', '', 'Gorillaz is een virtuele tekenfilmband, bedacht door Damon Albarn van Blur en tekenaar Jamie Hewlett, de maker van Tank Girl.'],
+      ['Grinderman', '', 'Voor Grinderman ging Nick Cave voor het eerst echt gitaar spelen op een plaat.'],
+      ['Guns N\' Roses', '', 'De naam is een samenvoeging van twee vorige bands: L.A. Guns en Hollywood Rose.'],
+      ['Guns N\' Roses', 'Appetite For Destruction', 'De eerste hoes van Appetite For Destruction was een schilderij van Robert Williams. Winkels weigerden het, en het werd vervangen door het kruis met vijf doodshoofden.'],
+      ['HO99O9', '', 'HO99O9 spreek je uit als "Horror".'],
+      ['Hooverphonic', '', 'Hun nummer "2Wicky" kwam in de film Stealing Beauty van Bernardo Bertolucci, en zo braken ze internationaal door.'],
+      ['Iggy And The Stooges|The Stooges|Iggy Pop', '', 'Iggy Pop dankt zijn naam aan zijn eerste band The Iguanas, waar hij drummer was.'],
+      ['Iggy And The Stooges', 'Raw Power', 'David Bowie mixte Raw Power in 1973 in een paar dagen. Iggy vond het te dun en maakte in 1997 een eigen, veel hardere mix.'],
+      ['Iggy Pop', 'Lust For Life', 'Het drumritme van "Lust for Life" is geïnspireerd op de morsecode-tune van het Amerikaanse legerradiostation AFN, dat Bowie en Iggy in Berlijn hoorden.'],
+      ['Iggy Pop', 'Blah-Blah-Blah', 'Op Blah-Blah-Blah staat "Real Wild Child", een cover die in Engeland Iggy\'s grootste hit werd.'],
+      ['The Stooges', 'The Stooges', 'Het debuut van The Stooges werd geproduceerd door John Cale van The Velvet Underground.'],
+      ['The Stooges', 'Fun House', 'Op een festival in Cincinnati in 1970 liep Iggy over de handen van het publiek en smeerde hij zich in met pindakaas. Het staat op film.'],
+      ['Jack White|The White Stripes', '', 'Jack White was eerst meubelstoffeerder. Hij verstopte soms briefjes in de meubels die hij herstelde.'],
+      ['The White Stripes', '', 'Jack en Meg White deden zich voor als broer en zus, maar ze waren eigenlijk gescheiden echtgenoten.'],
+      ['The White Stripes', 'Elephant', 'Jack White bedacht de riff van "Seven Nation Army" tijdens een soundcheck. De titel komt van hoe hij als kind "Salvation Army" uitsprak.'],
+      ['Jeff Buckley', '', 'Jeff Buckley was de zoon van zanger Tim Buckley, maar ontmoette zijn vader maar één keer.'],
+      ['Jeff Buckley', 'Grace', 'Buckleys "Hallelujah" op Grace baseerde zich op de versie van John Cale, niet rechtstreeks op die van Leonard Cohen.'],
+      ['Jeffrey Lee Pierce|The Gun Club', '', 'Jeffrey Lee Pierce was voorzitter van de Amerikaanse fanclub van Blondie, voor hij The Gun Club oprichtte.'],
+      ['The Gun Club', 'Miami', 'Op Miami zingt Debbie Harry van Blondie mee, onder de schuilnaam D.H. Laurence Jr.'],
+      ['Jimi Hendrix', '', 'Hendrix was linkshandig en speelde een rechtshandige Stratocaster ondersteboven, met de snaren omgedraaid.'],
+      ['Jimi Hendrix With Curtis Knight', '', 'In 1965 tekende Hendrix een contract van 1 dollar bij producer Ed Chalpin. Daardoor konden zijn opnames met Curtis Knight later zonder zijn zegen uitkomen.'],
+      ['Joy Division', 'Unknown Pleasures', 'De golflijnen op Unknown Pleasures zijn de radiosignalen van een pulsar, een ster die snel ronddraait. Bernard Sumner vond het beeld in een astronomie-encyclopedie.'],
+      ['Joy Division', 'Closer', 'Closer kwam uit twee maanden na de dood van zanger Ian Curtis.'],
+      ['Kid Creole', '', 'Kid Creole (August Darnell) haalde zijn naam van de Elvis-film King Creole.'],
+      ['Killing Joke', 'Killing Joke', 'Op het Killing Joke-album uit 2003 speelt Dave Grohl drums.', 2003],
+      ['Killing Joke', '', 'Killing Joke vond dat Nirvana met "Come As You Are" hun riff van "Eighties" had overgenomen. Later speelde Dave Grohl gewoon bij hen mee.'],
+      ['King Kurt', '', 'Op concerten van King Kurt werd met bloem, eieren en ander eten gegooid. Wie in de buurt van het podium stond, ging niet proper naar huis.'],
+      ['Kiss', 'The Elder', 'Lou Reed schreef mee aan teksten van The Elder. Het conceptalbum flopte zo hard dat Kiss er niet mee op tournee ging.'],
+      ['Linkin Park', '', 'Linkin Park heette eerst Xero en daarna Hybrid Theory. De naam komt van Lincoln Park in Santa Monica, met een andere spelling.'],
+      ['Linkin Park', 'Hybrid Theory', 'Hybrid Theory is het best verkochte debuutalbum van deze eeuw.'],
+      ['Lloyd Cole', 'Rattlesnakes', 'In het titelnummer leest het meisje "Simone de Beauvoir in her American circumstance". Lloyd Cole stond bekend om zijn boekenwurmteksten.'],
+      ['Mark Lanegan', '', 'Mark Lanegan was zanger van Screaming Trees en zong later ook bij Queens Of The Stone Age.'],
+      ['Massive Attack', '', 'Tijdens de Golfoorlog in 1991 noemde Massive Attack zich een tijdje gewoon "Massive", omdat "Attack" gevoelig lag.'],
+      ['Masters Of Reality', '', 'De band is genoemd naar het Black Sabbath-album Master Of Reality. Leider Chris Goss produceerde later Kyuss en Queens Of The Stone Age.'],
+      ['Metallica', 'Master Of Puppets', 'Tijdens de tournee van Master Of Puppets kwam bassist Cliff Burton in Zweden om bij een ongeluk met de tourbus.'],
+      ['Metallica', 'Master Of Puppets', 'Master Of Puppets was de eerste metalplaat die in de Amerikaanse Library of Congress werd bewaard als cultureel erfgoed.'],
+      ['Mick Harvey', '', 'Mick Harvey vertaalde liedjes van Serge Gainsbourg naar het Engels en nam ze op. Hij speelde jaren bij The Birthday Party en Nick Cave & The Bad Seeds.'],
+      ['Miles Davis', 'Kind Of Blue', 'Kind Of Blue is het best verkochte jazzalbum ooit. De muzikanten kregen pas enkele uren voor de opname wat schetsen, en bijna alles is een eerste take.'],
+      ['Miles Davis', 'Kind Of Blue', 'Kant één van Kind Of Blue werd decennialang een fractie te snel (en dus te hoog) uitgebracht, omdat een opnamemachine net te traag draaide.'],
+      ['Millionaire', '', 'Millionaire is de band van Tim Vanhamel. Josh Homme van Queens Of The Stone Age produceerde hun tweede album.'],
+      ['Ministry', '', 'Het album ΚΕΦΑΛΗΞΘ spreek je uit als "Psalm 69". De titel komt uit een boek van occultist Aleister Crowley.'],
+      ['Morphine', '', 'Mark Sandman speelde een slidebas met maar twee snaren. Hij overleed in 1999 op het podium, tijdens een concert in Italië.'],
+      ['Motörhead', '', 'De umlaut in Motörhead dient nergens voor, het zag er gewoon gevaarlijk uit. Lemmy was ooit roadie van Jimi Hendrix.'],
+      ['Mr. Bungle', '', 'De naam komt uit een oud Amerikaans voorlichtingsfilmpje voor kinderen, waarin "Mr. Bungle" toont hoe je je níét moet gedragen.'],
+      ['N.W.A', 'Straight Outta Compton', 'Na "Fuck tha Police" kreeg de platenfirma van N.W.A een boze brief van de FBI.'],
+      ['Neil Young', '', 'In 1983 werd Neil Young aangeklaagd door zijn eigen platenfirma Geffen, omdat zijn muziek "niet typisch Neil Young" klonk.'],
+      ['Nick Cave', 'Murder Ballads', 'Op Murder Ballads zingt Kylie Minogue mee in "Where the Wild Roses Grow", de grootste hit van Nick Cave.'],
+      ['Nick Cave', 'Murder Ballads', 'Na Murder Ballads werd Cave genomineerd als beste mannelijke artiest bij MTV. Hij vroeg MTV vriendelijk om zijn naam te schrappen.'],
+      ['Nick Cave', 'The Boatman\'s Call', 'The Boatman\'s Call schreef Cave na de breuk met PJ Harvey. Het nummer "West Country Girl" gaat over haar.'],
+      ['Nick Cave', 'Tender Prey', '"The Mercy Seat" van Tender Prey werd later gecoverd door Johnny Cash.'],
+      ['Nick Cave', 'Let Love In', '"Red Right Hand" van Let Love In werd de begintune van de serie Peaky Blinders.'],
+      ['Nick Cave', 'From Her To Eternity', 'In de film Der Himmel über Berlin van Wim Wenders speelt Nick Cave "From Her to Eternity" in een club.'],
+      ['Nine Inch Nails', 'Pretty Hate Machine', 'Trent Reznor werkte als poetsman en assistent in een opnamestudio in Cleveland, en nam zijn eerste demo\'s \'s nachts op als er niemand was.'],
+      ['Nine Inch Nails', 'The Downward Spiral', 'The Downward Spiral werd opgenomen in het huis waar Sharon Tate in 1969 door de Manson-sekte werd vermoord.'],
+      ['Nine Inch Nails', 'The Downward Spiral', 'Johnny Cash coverde "Hurt" in 2002. Reznor zei later: "dat nummer is niet meer van mij".'],
+      ['Nine Inch Nails', '', 'Trent Reznor en Atticus Ross wonnen een Oscar voor de muziek van de film The Social Network.'],
+      ['Nirvana', 'Bleach', 'De opnames van Bleach kostten 606,17 dollar.'],
+      ['Nirvana', 'Nevermind', '"Smells Like Teen Spirit" is genoemd naar een deodorant. Een vriendin schreef "Kurt smells like Teen Spirit" op zijn muur, en hij wist niet dat het een merk was.'],
+      ['Nirvana', 'MTV Unplugged', 'Kurt Cobain wilde stargazer-lelies en zwarte kaarsen op het podium van MTV Unplugged, "zoals een begrafenis".'],
+      ['PJ Harvey', '', 'Polly Jean Harvey groeide op op een schapenboerderij in Dorset.'],
+      ['Pearl Jam', 'Ten', 'Pearl Jam heette eerst Mookie Blaylock, naar een basketbalspeler. Ten verwijst naar zijn rugnummer.'],
+      ['Pixies', '', 'Black Francis zocht een bassist via een advertentie: iemand die hield van Hüsker Dü én Peter, Paul and Mary. Kim Deal was de enige die reageerde.'],
+      ['Pixies', '', 'Kurt Cobain gaf toe dat hij met "Smells Like Teen Spirit" eigenlijk de Pixies probeerde na te doen.'],
+      ['Pixies', 'Surfer Rosa', 'Surfer Rosa werd opgenomen door Steve Albini, de man achter Big Black.'],
+      ['Pop Will Eat Itself', '', 'De naam komt uit een artikel van muziekjournalist David Quantick in NME.'],
+      ['Pretenders', '', 'Chrissie Hynde schreef eerst over muziek voor NME en werkte in de winkel SEX van Malcolm McLaren en Vivienne Westwood.'],
+      ['Primal Scream', 'Screamadelica', 'Screamadelica won in 1992 de allereerste Mercury Prize.'],
+      ['Primus', '', 'Les Claypool deed na de dood van Cliff Burton auditie bij Metallica. Hij was volgens James Hetfield "te goed".'],
+      ['Prong', '', 'Gitarist Tommy Victor was geluidsman in de legendarische punkclub CBGB in New York.'],
+      ['Prophets Of Rage', '', 'Prophets Of Rage was Rage Against The Machine zonder Zack de la Rocha, maar met Chuck D van Public Enemy en B-Real van Cypress Hill.'],
+      ['Public Enemy', '', 'Flavor Flav droeg een grote klok rond zijn nek. Volgens hem zodat hij altijd wist hoe laat het was.'],
+      ['Public Image', 'Album', 'De hoes van Album zegt gewoon wat het is: "Album". De cassette heette Cassette en de cd Compact Disc. Ginger Baker en Steve Vai spelen erop mee.'],
+      ['Public Image', '', 'Public Image Ltd. is de band die John Lydon (Johnny Rotten) begon na de Sex Pistols.'],
+      ['Queens Of The Stone Age', '', 'De naam komt van een grap van producer Chris Goss (Masters Of Reality), die Kyuss tijdens de opnames "queens of the stone age" noemde.'],
+      ['Queens Of The Stone Age', 'Songs For The Deaf', 'Op Songs For The Deaf speelt Dave Grohl drums.'],
+      ['Queens Of The Stone Age', 'Like Clockwork', 'Elton John speelt piano en zingt mee op "Fairweather Friends" van ...Like Clockwork. Volgens Josh Homme belde Elton zelf: de band had "een echte queen" nodig.'],
+      ['Queens Of The Stone Age', 'Villains', 'Villains werd geproduceerd door Mark Ronson, bekend van "Uptown Funk".'],
+      ['Queens Of The Stone Age', 'Rated R', 'De tekst van "Feel Good Hit of the Summer" is niet veel meer dan een opsomming van zeven drugs.'],
+      ['R.E.M.', 'Automatic For The People', 'De titel komt van de slogan van Weaver D\'s, een soul-food-restaurantje in Athens, Georgia, de thuisstad van R.E.M.'],
+      ['Rage Against The Machine', 'Rage Against The Machine', 'De hoes toont de Vietnamese monnik Thích Quảng Đức, die zichzelf in 1963 in brand stak uit protest.'],
+      ['Rage Against The Machine', '', 'Gitarist Tom Morello studeerde sociale wetenschappen aan Harvard.'],
+      ['Ramones', '', 'De Ramones waren geen broers. Ze namen allemaal de achternaam Ramone, naar Paul Ramon, de schuilnaam van Paul McCartney in de begindagen van The Beatles.'],
+      ['Red Hot Chili Peppers', 'Freaky Styley', 'Freaky Styley werd geproduceerd door funklegende George Clinton.'],
+      ['Red Hot Chili Peppers', 'Mother\'s Milk', 'Mother\'s Milk was de eerste plaat met drummer Chad Smith en gitarist John Frusciante.'],
+      ['Red Hot Chili Peppers', 'Blood Sugar Sex Magik', 'Blood Sugar Sex Magik werd opgenomen in een villa waar het zou spoken. Drummer Chad Smith weigerde er te slapen.'],
+      ['Revolting Cocks', '', 'De naam komt van een Belgische cafébaas die de bandleden "a bunch of revolting cocks" noemde. Bij de band zaten ook Belgen: Luc Van Acker en Richard 23 van Front 242.'],
+      ['Royal Blood', '', 'Royal Blood is maar met twee: bas en drums. De "gitaar" die je hoort, is de bas van Mike Kerr door effectpedalen.'],
+      ['Run The Jewels', '', 'Run The Jewels bracht ook Meow The Jewels uit: hun album volledig opnieuw gemaakt met kattengeluiden, als grap die echt werd.'],
+      ['Run-DMC', 'Raising Hell', 'Na "My Adidas" kreeg Run-DMC als eerste hiphopgroep een sponsorcontract bij een sportmerk. Hun "Walk This Way" met Aerosmith bracht die band terug.'],
+      ['Scraping Foetus|The Foetus All-Nude Revue|Wiseblood', '', 'Achter Foetus en Wiseblood zit J.G. Thirlwell, die tientallen bandnamen gebruikte: Scraping Foetus Off The Wheel, You\'ve Got Foetus On Your Breath, Foetus Interruptus...'],
+      ['Screamin\' Jay Hawkins', '', 'Screamin\' Jay Hawkins nam "I Put a Spell on You" dronken op. Op het podium kwam hij uit een doodskist.'],
+      ['Screaming Trees', 'Sweet Oblivion', '"Nearly Lost You" van Sweet Oblivion stond op de soundtrack van de film Singles en werd hun grootste hit.'],
+      ['Sex Pistols', '', 'Om het woord "Bollocks" op de hoes was er een rechtszaak in Nottingham. De band werd vrijgesproken.'],
+      ['Sex Pistols', '', 'Sid Vicious kon nauwelijks bas spelen. Op het album speelt gitarist Steve Jones de meeste baspartijen.'],
+      ['Sinéad O\'Connor', 'The Lion And The Cobra', 'De titel komt uit Psalm 91. Sinéad schoor haar hoofd kaal toen de platenfirma wilde dat ze er "vrouwelijker" uitzag.'],
+      ['Slayer', 'Reign In Blood', 'Reign In Blood duurt maar 29 minuten. De platenfirma Columbia weigerde het uit te brengen vanwege de teksten.'],
+      ['Sonic Youth', 'Daydream Nation', 'De kaars op de hoes van Daydream Nation is een schilderij van Gerhard Richter.'],
+      ['Soul Asylum', 'Grave Dancers Union', 'In de clip van "Runaway Train" stonden foto\'s van vermiste kinderen. Een aantal van hen werd daardoor teruggevonden.'],
+      ['Soulwax', '', 'De broers Stephen en David Dewaele van Soulwax zijn ook de dj\'s achter 2manydjs.'],
+      ['Soundgarden', '', 'Soundgarden is genoemd naar "A Sound Garden", een kunstwerk in Seattle dat geluid maakt als de wind erdoor waait.'],
+      ['Spearhead|The Beatnigs', '', 'Michael Franti zat eerst in The Beatnigs, daarna in The Disposable Heroes of Hiphoprisy en richtte toen Spearhead op.'],
+      ['Stray Cats', '', 'De Stray Cats uit New York werden eerst beroemd in Engeland. Drummer Slim Jim Phantom speelde staand, met alleen een snare, een basdrum en een cimbaal.'],
+      ['Sugar Ray', '', 'Sugar Ray heette eerst The Shrinky Dinx, tot de speelgoedfabrikant van Shrinky Dinks dreigde met een rechtszaak.'],
+      ['System Of A Down', 'Toxicity', 'Toxicity kwam op nummer 1 in Amerika in de week van 11 september 2001. "Chop Suey!" werd daarna van veel radiozenders geweerd.'],
+      ['System Of A Down', '', 'Alle vier de leden van System Of A Down hebben Armeense roots.'],
+      ['T. Rex|T•Rex', '', 'Marc Bolan stierf in 1977 als passagier bij een auto-ongeluk, twee weken voor zijn dertigste verjaardag.'],
+      ['TC Matic', '', 'TC Matic was de band van Arno Hintjens. "Oh La La La" werd hun bekendste nummer.'],
+      ['Talking Heads', 'True Stories', 'Radiohead is genoemd naar het nummer "Radio Head" op True Stories.'],
+      ['Talking Heads', 'True Stories', 'True Stories is ook een film, geregisseerd door David Byrne. In de film worden de nummers gezongen door de acteurs.'],
+      ['Terence Trent D\'Arby', '', 'Terence Trent D\'Arby beweerde dat zijn debuut beter was dan Sgt. Pepper van The Beatles. Later veranderde hij zijn naam in Sananda Maitreya.'],
+      ['The Birthday Party', '', 'The Birthday Party was de band van Nick Cave en Mick Harvey voor The Bad Seeds. Ze stonden bekend om chaotische en soms gevaarlijke optredens.'],
+      ['The Black Crowes', 'Shake Your Money Maker', 'De titel komt van een blues van Elmore James. De hit "Hard to Handle" is een cover van Otis Redding.'],
+      ['The Black Keys', 'Brothers', 'Op de hoes van Brothers staat letterlijk: "This is an album by The Black Keys. The name of this album is Brothers."'],
+      ['The Clash', 'London Calling', 'De hoesfoto toont Paul Simonon die zijn bas kapotslaat op het podium in New York. De letters zijn een knipoog naar het eerste album van Elvis Presley.'],
+      ['The Clash', 'London Calling', '"Train in Vain" stond niet op de hoes vermeld: het werd op het laatste moment toegevoegd als verborgen nummer.'],
+      ['The Clash', 'Sandinista!', 'Sandinista! is een driedubbel album dat verkocht werd voor de prijs van één. De band gaf daarvoor een deel van zijn royalty\'s op.'],
+      ['The Cramps', '', 'Poison Ivy pikte Lux Interior in 1972 op toen hij aan het liften was in Californië. Ze bleven samen tot zijn dood.'],
+      ['The Cramps', '', 'In 1978 gaven The Cramps een gratis concert in een psychiatrisch ziekenhuis in Napa, Californië. Er bestaat een film van.'],
+      ['The Cure', '', 'The Cure heette eerst Easy Cure, naar een nummer van drummer Lol Tolhurst.'],
+      ['The Damned', 'Damned Damned Damned', 'Damned Damned Damned was het allereerste Britse punkalbum. Op de achterkant stond "per ongeluk" een foto van een andere band: Eddie and the Hot Rods.'],
+      ['The Jam', 'The Gift', 'Na The Gift hief Paul Weller The Jam op, terwijl ze op hun hoogtepunt stonden. De plaat kwam uit in een gestreepte papieren zak.'],
+      ['The Lords Of The New Church', '', 'Een punk-supergroep: zanger Stiv Bators van The Dead Boys en gitarist Brian James van The Damned.'],
+      ['The Pogues', 'Rum Sodomy', 'De titel komt van een uitspraak die aan Winston Churchill wordt toegeschreven over de tradities bij de Britse marine. Producer Elvis Costello trouwde met bassiste Cait O\'Riordan.'],
+      ['The Psychedelic Furs', 'Talk Talk Talk', '"Pretty in Pink" van Talk Talk Talk inspireerde John Hughes tot de gelijknamige film uit 1986.'],
+      ['The Sisters Of Mercy', '', 'De naam komt van een nummer van Leonard Cohen. De drummer was een drumcomputer met een eigen naam: Doktor Avalanche.'],
+      ['The Sonics', '', 'The Sonics uit Tacoma klonken in 1965 al zo rauw dat ze vaak de eerste punkband worden genoemd, tien jaar voor punk.'],
+      ['The Specials', 'The Specials', 'Het debuut van The Specials werd geproduceerd door Elvis Costello.'],
+      ['The Stranglers', '', 'De band heette in het begin The Guildford Stranglers.'],
+      ['The The', '', 'The The is eigenlijk één man, Matt Johnson, met wisselende muzikanten. Johnny Marr van The Smiths speelde een tijd mee.'],
+      ['The Triffids', '', 'De naam komt uit het sciencefictionboek The Day of the Triffids, over vleesetende planten die kunnen lopen.'],
+      ['The Twilight Singers', '', 'The Twilight Singers is de band van Greg Dulli van The Afghan Whigs. Hij speelde ook gitaar op het eerste album van de Foo Fighters.'],
+      ['The Undertones', '', 'DJ John Peel noemde "Teenage Kicks" zijn favoriete nummer ooit. Een regel uit het lied staat op zijn grafsteen.'],
+      ['The Universal-International Studio Orchestra', '', 'The Glenn Miller Story is de film met James Stewart over Glenn Miller, die in 1944 met een vliegtuigje verdween boven het Kanaal.'],
+      ['U2', 'Boy', 'Het jongetje op de hoes van Boy is Peter Rowen, het broertje van een vriend van Bono. In Amerika kreeg de plaat een andere hoes.'],
+      ['Various', 'Pulp Fiction', '"Misirlou" van Dick Dale, het openingsnummer, is gebaseerd op een oud volkslied uit Griekenland en het Midden-Oosten.'],
+      ['Various', 'Natural Born Killers', 'De soundtrack van Natural Born Killers werd samengesteld en geproduceerd door Trent Reznor van Nine Inch Nails.'],
+      ['Vaya Con Dios', '', 'Vaya Con Dios is de band van de Brusselse zangeres Dani Klein. "Nah Neh Nah" werd een hit in heel Europa.'],
+      ['Velvet Revolver', '', 'Velvet Revolver was Guns N\' Roses zonder Axl Rose (Slash, Duff McKagan en Matt Sorum), met zanger Scott Weiland van Stone Temple Pilots.'],
+      ['Weezer', '', 'Weezer heeft meerdere albums die allemaal gewoon "Weezer" heten. Fans noemen ze naar de kleur van de hoes: het blauwe, het groene, het rode, het witte...'],
+      ['Wet Leg', '', 'Wet Leg komt van het Isle of Wight. Rhian Teasdale en Hester Chambers besloten de band op te richten bovenaan een reuzenrad. Ze wonnen er twee Grammy\'s mee.'],
+      ['Wu-Tang Clan', '', 'De naam komt uit de kungfufilm Shaolin and Wu Tang. Van hun album Once Upon a Time in Shaolin bestaat maar één exemplaar.'],
+      ['ZZ Top', '', 'Billy Gibbons en Dusty Hill hadden lange baarden. De enige zonder baard was de drummer, en die heette uitgerekend Frank Beard.'],
+      ['Tom Petty', 'Full Moon Fever', 'Platenfirma MCA weigerde Full Moon Fever eerst omdat er "geen hits" op stonden. Er stonden "Free Fallin\'", "I Won\'t Back Down" en "Runnin\' Down a Dream" op.'],
+      ['Tom Waits', 'Rain Dogs', 'Keith Richards van The Rolling Stones speelt gitaar op Rain Dogs.'],
+      ['Tom Waits', 'Closing Time', '"Ol\' 55" van Closing Time werd gecoverd door de Eagles.'],
+      ['Tom Waits', '', 'Tom Waits laat zijn muziek nooit in reclame gebruiken. Toen Frito-Lay een stemimitator inhuurde, klaagde hij hen aan en won hij meer dan 2 miljoen dollar.'],
+      ['Tomahawk', '', 'Tomahawk is een supergroep met Mike Patton en gitarist Duane Denison van The Jesus Lizard.'],
+      ['Boo-Yaa T.R.I.B.E.', '', 'Boo-Yaa T.R.I.B.E. bestond uit Samoaans-Amerikaanse broers uit Carson, Californië. Ze leerden muziek maken in de kerk van hun vader.']
+    ];
+    const box = $('fact');
+    const nk = x => (x || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+    const F = FACTS.map(([a, t, x, y], i) => ({ i, as: a.split('|').map(nk), t: nk(t), x, y }));
+    const artOk = (f, r) => { const a = nk(r.a); return f.as.some(k => a === k || a.startsWith(k + ' ')); };
+    const albOk = (f, r) => !f.t || (nk(r.t).includes(f.t) && (!f.y || (r.oy || r.y) === f.y));
+    let seen = new Set(); try { seen = new Set(JSON.parse(store.get('dv-facts-seen') || '[]')); } catch(e){}
+    const remember = k => { seen.add(k); try { store.set('dv-facts-seen', JSON.stringify([...seen].slice(-400))); } catch(e){} };
+    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    function curated(){
+      const pool = [];
+      for (const r of ALL) for (const f of F) if (artOk(f, r) && albOk(f, r)) pool.push({ r, x: f.x, k: 'f' + f.i });
+      // one entry per fact (an artist fact belongs to a random record of that artist)
+      const by = new Map(); for (const p of pool){ (by.get(p.k) || by.set(p.k, []).get(p.k)).push(p); }
+      return [...by.values()].map(rnd);
+    }
+    function dataFacts(r){
+      const out = [], yr = r.oy || r.y, n = ALL.filter(z => z.a === r.a).length;
+      if (r.y && r.oy && r.y - r.oy >= 2) out.push(`Je exemplaar is een persing uit ${r.y}, ${r.y - r.oy} jaar na de eerste uitgave in ${r.oy}.`);
+      if (r.v && r.v.name) out.push(`Je exemplaar is gekleurd vinyl: ${r.v.name}.`);
+      if (yr && yr < new Date().getFullYear() - 1) out.push(`Deze plaat is ${new Date().getFullYear() - yr} jaar oud: ze kwam uit in ${yr}.`);
+      if (n >= 3) out.push(`Je hebt ${n} platen van ${r.a} in je collectie.`);
+      const tl = (r.tl || []).filter(t => t.t);
+      const sec = d => { const m = /^(\d+):(\d\d)$/.exec(d || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+      const lg = tl.filter(t => sec(t.d)).sort((a, b) => sec(b.d) - sec(a.d))[0];
+      if (lg && tl.length > 3) out.push(`Het langste nummer op deze plaat is "${lg.t}", ${lg.d} minuten.`);
+      return out;
+    }
+    async function wiki(r){
+      const key = 'dv-wiki-' + r.id; const c = store.get(key); if (c){ try { return JSON.parse(c); } catch(e){} }
+      const tries = [['nl', r.t + ' ' + r.a, nk(r.t)], ['en', r.t + ' ' + r.a + ' album', nk(r.t)], ['nl', r.a, nk(r.a)], ['en', r.a + ' band musician', nk(r.a)]];
+      for (const [l, q, must] of tries){
+        try {
+          const u = `https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(q)}&prop=extracts&exintro=1&explaintext=1&exsentences=3`;
+          const j = await (await fetch(u)).json(); const p = j.query && Object.values(j.query.pages)[0];
+          if (p && p.extract && nk(p.title).includes(must) && p.extract.length > 60){
+            const res = { x: p.extract.replace(/\s*\([^()]*\)/g, '').replace(/\s+/g, ' ').trim(), src: `https://${l}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}` };
+            store.set(key, JSON.stringify(res)); return res;
+          }
+        } catch(e){}
+      }
+      return null;
+    }
+    let cur = null;
+    async function pick(){
+      const cs = curated(), fresh = cs.filter(p => !seen.has(p.k));
+      if (cs.length && !fresh.length){ seen = new Set(); }
+      const cpool = fresh.length ? fresh : cs;
+      if (cpool.length && (Math.random() < 0.85 || !LIVE)){ const p = rnd(cpool); remember(p.k); return p; }
+      const r = rnd(ALL);
+      if (LIVE && navigator.onLine !== false){ const w = await wiki(r); if (w) return { r, x: w.x, src: w.src }; }
+      const d = dataFacts(r); if (d.length) return { r, x: rnd(d), data: true };
+      return cpool.length ? rnd(cpool) : null;
+    }
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    function show(p){
+      box.textContent = '';
+      const c = el('div', 'fcard'); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Weetje');
+      if (!p){ c.appendChild(el('p', 'fx', 'Nog geen platen geladen.')); }
+      else {
+        cur = p; const r = p.r; c.style.setProperty('--tint', r.tint || '#e8a33d');
+        c.appendChild(el('div', 'fk', p.src ? 'Van Wikipedia' : p.data ? 'Uit je collectie' : 'Wist je dat…'));
+        const hd = el('div', 'fh'); const pic = el('div', 'fpic');
+        if (r.img){ const im = new Image(); im.alt = ''; im.src = r.img; pic.appendChild(im); } else pic.style.background = r.tint || '#333';
+        const tt = el('div', 'ftt'); tt.append(el('b', null, r.a), el('span', null, r.t + (r.oy || r.y ? ' · ' + (r.oy || r.y) : '')));
+        hd.append(pic, tt); c.appendChild(hd);
+        c.appendChild(el('p', 'fx', p.x));
+        if (p.src){ const a = el('a', 'fsrc', 'Lees verder op Wikipedia ↗'); a.href = p.src; a.target = '_blank'; a.rel = 'noopener'; c.appendChild(a); }
+      }
+      const row = el('div', 'frow');
+      const nx = el('button', 'roll', 'Nog een weetje'); nx.type = 'button'; nx.addEventListener('click', open);
+      row.appendChild(nx);
+      if (p){ const go = el('button', 'roll ghost', 'Toon plaat'); go.type = 'button'; go.addEventListener('click', () => { close(); showRecord(p.r); }); row.appendChild(go); }
+      const x = el('button', 'iconbtn fclose'); x.type = 'button'; x.setAttribute('aria-label', 'Sluiten');
+      x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      x.addEventListener('click', close);
+      c.append(row, x); box.appendChild(c); box.hidden = false; nx.focus({ preventScroll: true });
+    }
+    let busy = false;
+    async function open(){
+      if (busy || !ALL.length) return; busy = true;
+      const b = $('factBtn'); b.classList.add('busy');
+      try { show(await pick()); } finally { busy = false; b.classList.remove('busy'); }
+    }
+    function close(){ box.hidden = true; box.textContent = ''; }
+    box.addEventListener('click', e => { if (e.target === box) close(); });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
+    $('factBtn').addEventListener('click', open);
+    const forRecord = r => F.filter(f => artOk(f, r) && albOk(f, r)).sort((a, b) => (b.t ? 1 : 0) - (a.t ? 1 : 0)).map(f => f.x);
+    return { open, close, forRecord };
+  })();
+
   function showRecord(r){
     state.q = ''; $('q').value = ''; state.genre = null; state.decade = null; state.colored = false; state.format = null; store.set('dv-fmt', '');
     buildChips(); apply(); const k = LIST.findIndex(z => z.id === r.id); if (k >= 0) animateTo(k);
